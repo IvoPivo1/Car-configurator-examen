@@ -11,13 +11,13 @@
 
 ## Project board
 
-| Status | Meaning |
-|---|---|
-| Backlog | Planned, not ready to start yet |
-| Ready | Dependencies are done and it can be started |
-| In progress | Being worked on now |
-| In review | Pull request is open |
-| Done | Merged and closed |
+| Status      | Meaning                                     |
+| ----------- | ------------------------------------------- |
+| Backlog     | Planned, not ready to start yet             |
+| Ready       | Dependencies are done and it can be started |
+| In progress | Being worked on now                         |
+| In review   | Pull request is open                        |
+| Done        | Merged and closed                           |
 
 Issues are also organised by:
 
@@ -45,15 +45,15 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 <type>: <short description in present tense>
 ```
 
-| Type | Use for |
-|---|---|
-| `feat` | New feature |
-| `fix` | Bug fix |
-| `docs` | Documentation |
-| `style` | Formatting, no code change |
+| Type       | Use for                                         |
+| ---------- | ----------------------------------------------- |
+| `feat`     | New feature                                     |
+| `fix`      | Bug fix                                         |
+| `docs`     | Documentation                                   |
+| `style`    | Formatting, no code change                      |
 | `refactor` | Code change that is neither a fix nor a feature |
-| `test` | Adding or updating tests |
-| `chore` | Setup, config, dependencies |
+| `test`     | Adding or updating tests                        |
+| `chore`    | Setup, config, dependencies                     |
 
 Examples:
 
