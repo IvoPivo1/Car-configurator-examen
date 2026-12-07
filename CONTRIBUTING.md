@@ -1,0 +1,77 @@
+# Contributing to ConfigAuto
+
+## Workflow
+
+1. Pick an issue from the **Ready** column on the project board and move it to **In progress**.
+2. Create a branch from `main` (see naming below).
+3. Commit in small steps using the commit message format below.
+4. Push the branch and open a pull request that links the issue (`Closes #12`).
+5. Move the issue to **In review**, check the Definition of Done, then merge.
+6. The issue closes automatically and moves to **Done**.
+
+## Project board
+
+| Status | Meaning |
+|---|---|
+| Backlog | Planned, not ready to start yet |
+| Ready | Dependencies are done and it can be started |
+| In progress | Being worked on now |
+| In review | Pull request is open |
+| Done | Merged and closed |
+
+Issues are also organised by:
+
+- **Milestone**: which week the issue is planned for (Week 1–6).
+- **Phase label**: `phase 1: research & planning` to `phase 6: quality & delivery`.
+- **Priority label**: `priority: high`, `priority: medium`, `priority: low`.
+- **Area labels**: `frontend`, `backend`, `database`, `authentication`, `design`, `accessibility`, `testing`, `deployment`, `documentation`, `research`, `brand-system`.
+
+## Branch names
+
+```
+feature/<issue-number>-short-name   new functionality
+fix/<issue-number>-short-name       bug fixes
+docs/<issue-number>-short-name      documentation only
+chore/<issue-number>-short-name     setup, config, dependencies
+```
+
+Examples: `feature/28-brand-selection-page`, `chore/17-install-nextjs`.
+
+## Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>: <short description in present tense>
+```
+
+| Type | Use for |
+|---|---|
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `docs` | Documentation |
+| `style` | Formatting, no code change |
+| `refactor` | Code change that is neither a fix nor a feature |
+| `test` | Adding or updating tests |
+| `chore` | Setup, config, dependencies |
+
+Examples:
+
+```
+feat: add exterior colour selector
+fix: correct price when removing equipment
+chore: install Next.js with TypeScript
+```
+
+## Definition of Done
+
+An issue is done when:
+
+- [ ] All tasks and "Done when" points in the issue are checked
+- [ ] The code is merged to `main` through a pull request
+- [ ] CI passes (lint, type check, tests, build)
+- [ ] The Vercel preview works
+- [ ] It works on mobile and desktop
+- [ ] It works with a keyboard and has visible focus
+- [ ] There are no console errors
+- [ ] Documentation is updated if needed
