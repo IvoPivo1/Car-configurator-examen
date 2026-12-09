@@ -199,9 +199,29 @@ role: { type: "string", defaultValue: "user", input: false }  // "user" | "admin
 
 `input: false` means the field cannot be set from the register form, so nobody can sign themselves up as admin. Admins are set by hand in the database or by the seed script (#60). Check the exact config shape against the Better Auth docs when setting it up (#37).
 
+## Validation in code
+
+The Zod schemas live in `src/lib/validation/catalog.ts`, and the TypeScript types are inferred from them. There are two kinds:
+
+- **Input schemas** (`brandInputSchema`, `modelInputSchema`) for data written by hand in the seed files and the admin forms. They have no `_id`s or timestamps.
+- **Document schemas** (`brandSchema`, `modelSchema`, `configurationSchema`) for what is stored, with `ObjectId`s and dates.
+
+A few small fields were added while writing the schemas (#20). All of them are optional or have defaults:
+
+| Field               | Why                                                                     |
+| ------------------- | ----------------------------------------------------------------------- |
+| `brand.description` | The short text on the brand selection cards                             |
+| `model.tagline`     | "SUV · Electric" under the model name                                   |
+| `model.specs`       | Fixed keys: `bodyType`, `range`, `acceleration`, `power`, `seats`       |
+| `option.detail`     | The second line in the option list, for example "Metallic"              |
+| `option.colour`     | Hex swatch colour for paint and interior options, set in the admin form |
+| `category.view`     | Defaults to `"none"`                                                    |
+
+Typed collection accessors are in `src/lib/db/collections.ts` (`getCollections()` in app code).
+
 ## Indexes
 
-Created by a setup script (#20):
+Created by `npm run db:indexes` (`src/lib/db/indexes.ts`). The seed script runs it too:
 
 | Collection       | Index                            | Why                                     |
 | ---------------- | -------------------------------- | --------------------------------------- |

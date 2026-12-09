@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Db, MongoClient } from "mongodb";
 
+import { collections, type Collections } from "./collections";
 import { readDbEnv } from "./env";
 import { createMongoClient } from "./mongo";
 
@@ -39,4 +40,9 @@ export function getMongoClient(): Promise<MongoClient> {
 export async function getDb(): Promise<Db> {
   const client = await getMongoClient();
   return client.db(readDbEnv().dbName);
+}
+
+/** Returns typed accessors for `brands`, `models` and `configurations`. */
+export async function getCollections(): Promise<Collections> {
+  return collections(await getDb());
 }
