@@ -1,0 +1,224 @@
+# Database plan
+
+- **Issue:** #15
+- **Database:** MongoDB Atlas, official `mongodb` driver, Zod for validation (see [ADR 001](adr/001-tech-stack.md))
+
+## Overview
+
+| Collection       | Owner       | What it holds                                                  |
+| ---------------- | ----------- | -------------------------------------------------------------- |
+| `brands`         | App         | Brand name, logo and theme colours                             |
+| `models`         | App         | Cars, base price, specs, images, option categories and options |
+| `configurations` | App         | Configurations saved by users                                  |
+| `user`           | Better Auth | Accounts, with an extra `role` field (`user` / `admin`)        |
+| `session`        | Better Auth | Login sessions                                                 |
+| `account`        | Better Auth | Password hashes and provider links                             |
+| `verification`   | Better Auth | Verification tokens                                            |
+
+The four Better Auth collections are created and managed by `@better-auth/mongo-adapter`. The app only adds the `role` field to `user` and reads `user._id` when saving configurations.
+
+## Diagram
+
+```mermaid
+erDiagram
+  BRAND ||--o{ MODEL : has
+  MODEL ||--|{ OPTION_CATEGORY : "embeds"
+  OPTION_CATEGORY ||--|{ OPTION : "embeds"
+  USER ||--o{ CONFIGURATION : saves
+  MODEL ||--o{ CONFIGURATION : "is configured in"
+  USER ||--o{ SESSION : has
+
+  BRAND {
+    ObjectId _id
+    string slug UK
+    string name
+    object logo "src, alt"
+    object theme "hex colours"
+    bool published
+  }
+  MODEL {
+    ObjectId _id
+    ObjectId brandId FK
+    string slug "unique per brand"
+    string name
+    int basePrice "NOK"
+    object specs
+    object images "main, exterior, interior"
+    bool published
+  }
+  OPTION_CATEGORY {
+    ObjectId _id
+    string name
+    string selection "single or multiple"
+    bool required
+    int order
+    string view "exterior, interior or none"
+  }
+  OPTION {
+    ObjectId _id
+    string name
+    int price "NOK"
+    object image "src, alt"
+    string layer "image layer, optional"
+    bool isDefault
+    int order
+  }
+  CONFIGURATION {
+    ObjectId _id
+    string userId FK
+    ObjectId modelId FK
+    string name
+    array selections
+    int totalPrice "NOK, at save time"
+    date createdAt
+    date updatedAt
+  }
+  USER {
+    string _id
+    string email UK
+    string name
+    string role "user or admin"
+  }
+  SESSION {
+    string _id
+    string userId FK
+    date expiresAt
+  }
+```
+
+## Collections
+
+All prices are whole numbers in NOK (no øre), matching `formatPrice` in `src/lib/format-price.ts`. All documents get `createdAt` and `updatedAt`.
+
+### `brands`
+
+```ts
+{
+  _id: ObjectId,
+  slug: "nordvik",                 // unique, used in URLs
+  name: "Nordvik",
+  logo: { src: "/brands/nordvik/logo.svg", alt: "Nordvik logo" },
+  theme: {
+    primary: "#1F3A5F",            // buttons, active states
+    onPrimary: "#FFFFFF",          // text on primary, must reach 4.5:1
+    accent: "#E0A526",
+    onAccent: "#111111",
+    background: "#F7F7F5",
+    text: "#1A1A1A"                // must reach 4.5:1 on background
+  },
+  published: true,                 // hidden from users while false
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+- The theme keys are turned into CSS variables (`--brand-primary` and so on), so no brand is hardcoded in the UI (#36). Rename the keys to match the token names in the Figma design system if they differ.
+- Zod checks that every colour is a 6-digit hex value, and the admin form checks contrast for each text/background pair before saving.
+
+### `models`
+
+```ts
+{
+  _id: ObjectId,
+  brandId: ObjectId,               // -> brands._id
+  slug: "fjord-e",                 // unique per brand
+  name: "Fjord E",
+  basePrice: 459900,
+  specs: { range: "520 km", power: "250 kW", seats: 5 },
+  images: {
+    main: { src: "/cars/fjord-e/main.webp", alt: "Fjord E seen from the front left" },
+    exterior: "/cars/fjord-e/exterior/base.webp",
+    interior: "/cars/fjord-e/interior/base.webp"
+  },
+  optionCategories: [
+    {
+      _id: ObjectId,
+      name: "Paint",
+      selection: "single",         // "single" = radio group, "multiple" = checkboxes
+      required: true,              // a single-choice category must have one option chosen
+      order: 1,
+      view: "exterior",            // which image view to show while this step is open
+      options: [
+        {
+          _id: ObjectId,
+          name: "Glacier White",
+          price: 0,
+          image: { src: "/cars/fjord-e/swatches/glacier-white.webp", alt: "" }, // decorative, name is the label
+          layer: "/cars/fjord-e/exterior/paint-glacier-white.webp",
+          isDefault: true,
+          order: 1
+        }
+      ]
+    }
+  ],
+  published: true,
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+**Why categories and options are embedded in the model:** the configurator needs the whole car in one read, categories are always used together with their car, and one car has at most a few dozen options, far below MongoDB's document limit. Admin edits use `$push`, `$pull` and `$set` with `arrayFilters` on the embedded `_id`s (#62, #63). Each category and option keeps its own `_id`, so saved configurations can point at them even after they are renamed or reordered.
+
+**Images:** following ADR 001, the car picture is built from layers. `images.exterior` / `images.interior` are the base pictures, and each option with a `layer` is drawn on top in category order (#34). Swatch images are uploaded through the admin panel (#64).
+
+**Rules enforced in Zod and server code** (MongoDB has no foreign keys):
+
+- `brandId` must point to an existing brand.
+- A `single` + `required` category has exactly one option with `isDefault: true`. A `multiple` category may have none.
+- Option names are unique within a category.
+- Prices and `order` are whole numbers ≥ 0.
+
+### `configurations`
+
+```ts
+{
+  _id: ObjectId,
+  userId: "…",                     // -> user._id (Better Auth)
+  modelId: ObjectId,               // -> models._id
+  name: "My winter setup",
+  selections: [
+    { categoryId: ObjectId, optionIds: [ObjectId] }  // one entry per category
+  ],
+  totalPrice: 487400,              // price when it was saved
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+- Only ids are stored, not option names or prices, so admin changes show up in saved configurations (#65). The price is always recalculated from the model when a configuration is opened. `totalPrice` is kept so the user can be told if the price changed since they saved.
+- If an option has been deleted since saving, the configurator falls back to the category default and tells the user.
+- Every read, update and delete filters on `userId` from the session, never from the request, so users can only see and change their own configurations (#40, #43–#45).
+
+### `user` (Better Auth)
+
+Better Auth owns this collection. The app adds one field through `user.additionalFields` in the Better Auth config:
+
+```ts
+role: { type: "string", defaultValue: "user", input: false }  // "user" | "admin"
+```
+
+`input: false` means the field cannot be set from the register form, so nobody can sign themselves up as admin. Admins are set by hand in the database or by the seed script (#60). Check the exact config shape against the Better Auth docs when setting it up (#37).
+
+## Indexes
+
+Created by a setup script (#20):
+
+| Collection       | Index                            | Why                                     |
+| ---------------- | -------------------------------- | --------------------------------------- |
+| `brands`         | `{ slug: 1 }` unique             | Brand page lookup, no duplicate slugs   |
+| `models`         | `{ brandId: 1, slug: 1 }` unique | Model page lookup, list models of brand |
+| `configurations` | `{ userId: 1, updatedAt: -1 }`   | "My configurations", newest first       |
+
+Better Auth creates the indexes for its own collections.
+
+## Queries by page
+
+| Page / action      | Query                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Brand selection    | `brands.find({ published: true })`                                                                                                |
+| Model selection    | `brands.findOne({ slug })`, then `models.find({ brandId, published: true })` with a projection that leaves out `optionCategories` |
+| Configurator       | `models.findOne({ brandId, slug, published: true })`                                                                              |
+| Save configuration | `configurations.insertOne(...)` after validating selections against the model                                                     |
+| My configurations  | `configurations.find({ userId }).sort({ updatedAt: -1 })`                                                                         |
+| Edit / delete      | `configurations.updateOne / deleteOne({ _id, userId })`                                                                           |
+| Admin overview     | `brands.find()` and `models.find()` including unpublished                                                                         |
