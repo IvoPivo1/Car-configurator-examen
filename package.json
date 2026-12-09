@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:check": "tsx scripts/db-check.ts",
-    "db:indexes": "tsx scripts/db-indexes.ts"
+    "db:indexes": "tsx scripts/db-indexes.ts",
+    "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "mongodb": "7.10.0",

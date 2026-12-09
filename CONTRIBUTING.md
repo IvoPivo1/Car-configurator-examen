@@ -119,5 +119,14 @@ Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` 
 3. **Network Access:** add your own IP for local development. For Vercel, use the Vercel–MongoDB Atlas integration, or allow `0.0.0.0/0` together with the strong password.
 4. **Connect → Drivers:** copy the connection string into `MONGODB_URI` in `.env.local` and set `MONGODB_DB=configauto`.
 5. Run `npm run db:check`. It connects, pings the database and lists the collections.
+6. Run `npm run seed` to create the indexes and fill the database with the two brands.
+
+### Seed data
+
+The brands, models and options live in `scripts/seed/data/<brand>.json`, one file per brand.
+
+- `npm run seed -- --check` validates the files with the Zod schemas and checks that every image path exists in `public/`. It does not need a database, and the same checks run in `npm test`.
+- `npm run seed` does the same checks, then creates the indexes and upserts everything. It is safe to run again: brands are matched by slug, models by brand and slug, and existing categories and options keep their ids (matched by name), so saved configurations keep working.
+- The car pictures in `public/cars/` are simple SVG placeholders until the real images are added (#16).
 
 In app code, always use `getDb()` from `src/lib/db/client.ts`. That module is marked `server-only`, so importing it from a Client Component fails the build. It reuses one connection across requests and across hot reloads in development.

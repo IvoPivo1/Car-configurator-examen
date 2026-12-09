@@ -1,0 +1,348 @@
+{
+  "brand": {
+    "slug": "nordvik",
+    "name": "Nordvik",
+    "description": "Calm Scandinavian electric cars, made for long drives and cold mornings.",
+    "logo": {
+      "src": "/brands/nordvik/logo.svg",
+      "alt": "Nordvik logo"
+    },
+    "theme": {
+      "primary": "#2F5D50",
+      "onPrimary": "#FFFFFF",
+      "accent": "#C8D9D2",
+      "onAccent": "#0A0A0B",
+      "background": "#F7F7F5",
+      "text": "#1A1A1A"
+    },
+    "published": true
+  },
+  "models": [
+    {
+      "slug": "fjord",
+      "name": "Fjord",
+      "tagline": "SUV · Electric",
+      "basePrice": 389900,
+      "specs": {
+        "bodyType": "SUV",
+        "range": "520 km",
+        "acceleration": "4.9 s",
+        "power": "300 kW",
+        "seats": 5
+      },
+      "images": {
+        "main": {
+          "src": "/cars/nordvik/fjord/exterior.svg",
+          "alt": "Nordvik Fjord in Arctic White, side view"
+        },
+        "exterior": "/cars/nordvik/fjord/exterior.svg",
+        "interior": "/cars/nordvik/fjord/interior.svg"
+      },
+      "published": true,
+      "optionCategories": [
+        {
+          "name": "Colour",
+          "selection": "single",
+          "required": true,
+          "order": 1,
+          "view": "exterior",
+          "options": [
+            {
+              "name": "Arctic White",
+              "detail": "Solid",
+              "price": 0,
+              "order": 1,
+              "colour": "#EDEDE8",
+              "isDefault": true
+            },
+            {
+              "name": "Graphite Grey",
+              "detail": "Metallic",
+              "price": 9500,
+              "order": 2,
+              "colour": "#4A4F55"
+            },
+            {
+              "name": "Fjord Green",
+              "detail": "Metallic",
+              "price": 12000,
+              "order": 3,
+              "colour": "#2F5D50"
+            },
+            {
+              "name": "Midnight Blue",
+              "detail": "Metallic",
+              "price": 9500,
+              "order": 4,
+              "colour": "#1C2A4A"
+            },
+            {
+              "name": "Desert Sand",
+              "detail": "Matte",
+              "price": 15000,
+              "order": 5,
+              "colour": "#CDBB97"
+            }
+          ]
+        },
+        {
+          "name": "Wheels",
+          "selection": "single",
+          "required": true,
+          "order": 2,
+          "view": "exterior",
+          "options": [
+            {
+              "name": "19\" Aero",
+              "detail": "Silver",
+              "price": 0,
+              "order": 1,
+              "isDefault": true
+            },
+            {
+              "name": "20\" Sport",
+              "detail": "Grey",
+              "price": 9000,
+              "order": 2
+            },
+            {
+              "name": "21\" Sport",
+              "detail": "Black",
+              "price": 18000,
+              "order": 3
+            }
+          ]
+        },
+        {
+          "name": "Interior",
+          "selection": "single",
+          "required": true,
+          "order": 3,
+          "view": "interior",
+          "options": [
+            {
+              "name": "Charcoal wool",
+              "detail": "Recycled wool, dark",
+              "price": 0,
+              "order": 1,
+              "colour": "#3B3D40",
+              "isDefault": true
+            },
+            {
+              "name": "Light ash wool",
+              "detail": "Recycled wool, light",
+              "price": 6000,
+              "order": 2,
+              "colour": "#D9D4CA"
+            }
+          ]
+        },
+        {
+          "name": "Extras",
+          "selection": "multiple",
+          "required": false,
+          "order": 4,
+          "view": "none",
+          "options": [
+            {
+              "name": "Tow bar",
+              "detail": "Electric, folding",
+              "price": 9900,
+              "order": 1
+            },
+            {
+              "name": "Winter package",
+              "detail": "Heated wheel and rear seats",
+              "price": 6500,
+              "order": 2
+            },
+            {
+              "name": "Panoramic roof",
+              "detail": "Tinted glass",
+              "price": 14000,
+              "order": 3
+            },
+            {
+              "name": "Premium sound",
+              "detail": "14 speakers",
+              "price": 11000,
+              "order": 4
+            },
+            {
+              "name": "Heat pump",
+              "detail": "More range in the cold",
+              "price": 8500,
+              "order": 5
+            },
+            {
+              "name": "360° camera",
+              "detail": "Parking view from above",
+              "price": 7500,
+              "order": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "strand",
+      "name": "Strand",
+      "tagline": "Sedan · Electric",
+      "basePrice": 419900,
+      "specs": {
+        "bodyType": "Sedan",
+        "range": "610 km",
+        "acceleration": "4.4 s",
+        "power": "320 kW",
+        "seats": 5
+      },
+      "images": {
+        "main": {
+          "src": "/cars/nordvik/strand/exterior.svg",
+          "alt": "Nordvik Strand in Arctic White, side view"
+        },
+        "exterior": "/cars/nordvik/strand/exterior.svg",
+        "interior": "/cars/nordvik/strand/interior.svg"
+      },
+      "published": true,
+      "optionCategories": [
+        {
+          "name": "Colour",
+          "selection": "single",
+          "required": true,
+          "order": 1,
+          "view": "exterior",
+          "options": [
+            {
+              "name": "Arctic White",
+              "detail": "Solid",
+              "price": 0,
+              "order": 1,
+              "colour": "#EDEDE8",
+              "isDefault": true
+            },
+            {
+              "name": "Graphite Grey",
+              "detail": "Metallic",
+              "price": 9500,
+              "order": 2,
+              "colour": "#4A4F55"
+            },
+            {
+              "name": "Fjord Green",
+              "detail": "Metallic",
+              "price": 12000,
+              "order": 3,
+              "colour": "#2F5D50"
+            },
+            {
+              "name": "Midnight Blue",
+              "detail": "Metallic",
+              "price": 9500,
+              "order": 4,
+              "colour": "#1C2A4A"
+            },
+            {
+              "name": "Desert Sand",
+              "detail": "Matte",
+              "price": 15000,
+              "order": 5,
+              "colour": "#CDBB97"
+            }
+          ]
+        },
+        {
+          "name": "Wheels",
+          "selection": "single",
+          "required": true,
+          "order": 2,
+          "view": "exterior",
+          "options": [
+            {
+              "name": "19\" Aero",
+              "detail": "Silver",
+              "price": 0,
+              "order": 1,
+              "isDefault": true
+            },
+            {
+              "name": "20\" Aero",
+              "detail": "Grey",
+              "price": 12000,
+              "order": 2
+            },
+            {
+              "name": "21\" Sport",
+              "detail": "Black",
+              "price": 19000,
+              "order": 3
+            }
+          ]
+        },
+        {
+          "name": "Interior",
+          "selection": "single",
+          "required": true,
+          "order": 3,
+          "view": "interior",
+          "options": [
+            {
+              "name": "Charcoal wool",
+              "detail": "Recycled wool, dark",
+              "price": 0,
+              "order": 1,
+              "colour": "#3B3D40",
+              "isDefault": true
+            },
+            {
+              "name": "Light ash wool",
+              "detail": "Recycled wool, light",
+              "price": 6000,
+              "order": 2,
+              "colour": "#D9D4CA"
+            }
+          ]
+        },
+        {
+          "name": "Extras",
+          "selection": "multiple",
+          "required": false,
+          "order": 4,
+          "view": "none",
+          "options": [
+            {
+              "name": "Winter package",
+              "detail": "Heated wheel and rear seats",
+              "price": 6500,
+              "order": 1
+            },
+            {
+              "name": "Panoramic roof",
+              "detail": "Tinted glass",
+              "price": 14000,
+              "order": 2
+            },
+            {
+              "name": "Premium sound",
+              "detail": "14 speakers",
+              "price": 11000,
+              "order": 3
+            },
+            {
+              "name": "Heat pump",
+              "detail": "More range in the cold",
+              "price": 8500,
+              "order": 4
+            },
+            {
+              "name": "Head-up display",
+              "detail": "Speed and navigation on the windscreen",
+              "price": 7000,
+              "order": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
