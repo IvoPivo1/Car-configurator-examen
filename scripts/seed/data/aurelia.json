@@ -1,0 +1,348 @@
+{
+  "brand": {
+    "slug": "aurelia",
+    "name": "Aurelia",
+    "description": "Warm, expressive design with a sporty feel and handcrafted interiors.",
+    "logo": {
+      "src": "/brands/aurelia/logo.svg",
+      "alt": "Aurelia logo"
+    },
+    "theme": {
+      "primary": "#8A3B2E",
+      "onPrimary": "#FFFFFF",
+      "accent": "#E9C9A8",
+      "onAccent": "#1A1A1A",
+      "background": "#FBF8F4",
+      "text": "#1A1A1A"
+    },
+    "published": true
+  },
+  "models": [
+    {
+      "slug": "lira",
+      "name": "Lira",
+      "tagline": "Hatchback · Electric",
+      "basePrice": 429000,
+      "specs": {
+        "bodyType": "Hatchback",
+        "range": "450 km",
+        "acceleration": "6.2 s",
+        "power": "200 kW",
+        "seats": 5
+      },
+      "images": {
+        "main": {
+          "src": "/cars/aurelia/lira/exterior.svg",
+          "alt": "Aurelia Lira in Avorio White, side view"
+        },
+        "exterior": "/cars/aurelia/lira/exterior.svg",
+        "interior": "/cars/aurelia/lira/interior.svg"
+      },
+      "published": true,
+      "optionCategories": [
+        {
+          "name": "Colour",
+          "selection": "single",
+          "required": true,
+          "order": 1,
+          "view": "exterior",
+          "options": [
+            {
+              "name": "Avorio White",
+              "detail": "Solid",
+              "price": 0,
+              "order": 1,
+              "colour": "#F1ECE2",
+              "isDefault": true
+            },
+            {
+              "name": "Aurelia Red",
+              "detail": "Metallic",
+              "price": 14000,
+              "order": 2,
+              "colour": "#8A3B2E"
+            },
+            {
+              "name": "Notte Black",
+              "detail": "Metallic",
+              "price": 9000,
+              "order": 3,
+              "colour": "#16171A"
+            },
+            {
+              "name": "Salvia Green",
+              "detail": "Matte",
+              "price": 16000,
+              "order": 4,
+              "colour": "#7C8B74"
+            }
+          ]
+        },
+        {
+          "name": "Wheels",
+          "selection": "single",
+          "required": true,
+          "order": 2,
+          "view": "exterior",
+          "options": [
+            {
+              "name": "18\" Classic",
+              "detail": "Silver",
+              "price": 0,
+              "order": 1,
+              "isDefault": true
+            },
+            {
+              "name": "19\" Turbine",
+              "detail": "Grey",
+              "price": 8000,
+              "order": 2
+            },
+            {
+              "name": "20\" Forged",
+              "detail": "Bronze",
+              "price": 15000,
+              "order": 3
+            }
+          ]
+        },
+        {
+          "name": "Interior",
+          "selection": "single",
+          "required": true,
+          "order": 3,
+          "view": "interior",
+          "options": [
+            {
+              "name": "Nero fabric",
+              "detail": "Woven, black",
+              "price": 0,
+              "order": 1,
+              "colour": "#1F1F21",
+              "isDefault": true
+            },
+            {
+              "name": "Cognac leather",
+              "detail": "Hand-stitched",
+              "price": 14000,
+              "order": 2,
+              "colour": "#8B5A3C"
+            },
+            {
+              "name": "Sabbia leather",
+              "detail": "Hand-stitched, light",
+              "price": 14000,
+              "order": 3,
+              "colour": "#CDB79E"
+            }
+          ]
+        },
+        {
+          "name": "Extras",
+          "selection": "multiple",
+          "required": false,
+          "order": 4,
+          "view": "none",
+          "options": [
+            {
+              "name": "Panoramic roof",
+              "detail": "Tinted glass",
+              "price": 12000,
+              "order": 1
+            },
+            {
+              "name": "Sound by Teatro",
+              "detail": "12 speakers",
+              "price": 13000,
+              "order": 2
+            },
+            {
+              "name": "Sport seats",
+              "detail": "Extra side support",
+              "price": 9000,
+              "order": 3
+            },
+            {
+              "name": "Winter package",
+              "detail": "Heated wheel and seats",
+              "price": 6000,
+              "order": 4
+            },
+            {
+              "name": "Tow bar",
+              "detail": "Detachable",
+              "price": 9500,
+              "order": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "vela",
+      "name": "Vela",
+      "tagline": "Coupé GT · Electric",
+      "basePrice": 469000,
+      "specs": {
+        "bodyType": "Coupé",
+        "range": "560 km",
+        "acceleration": "3.9 s",
+        "power": "390 kW",
+        "seats": 4
+      },
+      "images": {
+        "main": {
+          "src": "/cars/aurelia/vela/exterior.svg",
+          "alt": "Aurelia Vela in Avorio White, side view"
+        },
+        "exterior": "/cars/aurelia/vela/exterior.svg",
+        "interior": "/cars/aurelia/vela/interior.svg"
+      },
+      "published": true,
+      "optionCategories": [
+        {
+          "name": "Colour",
+          "selection": "single",
+          "required": true,
+          "order": 1,
+          "view": "exterior",
+          "options": [
+            {
+              "name": "Avorio White",
+              "detail": "Solid",
+              "price": 0,
+              "order": 1,
+              "colour": "#F1ECE2",
+              "isDefault": true
+            },
+            {
+              "name": "Aurelia Red",
+              "detail": "Metallic",
+              "price": 14000,
+              "order": 2,
+              "colour": "#8A3B2E"
+            },
+            {
+              "name": "Notte Black",
+              "detail": "Metallic",
+              "price": 9000,
+              "order": 3,
+              "colour": "#16171A"
+            },
+            {
+              "name": "Salvia Green",
+              "detail": "Matte",
+              "price": 16000,
+              "order": 4,
+              "colour": "#7C8B74"
+            }
+          ]
+        },
+        {
+          "name": "Wheels",
+          "selection": "single",
+          "required": true,
+          "order": 2,
+          "view": "exterior",
+          "options": [
+            {
+              "name": "19\" Turbine",
+              "detail": "Grey",
+              "price": 0,
+              "order": 1,
+              "isDefault": true
+            },
+            {
+              "name": "20\" Forged",
+              "detail": "Bronze",
+              "price": 15000,
+              "order": 2
+            },
+            {
+              "name": "21\" Forged",
+              "detail": "Black",
+              "price": 24000,
+              "order": 3
+            }
+          ]
+        },
+        {
+          "name": "Interior",
+          "selection": "single",
+          "required": true,
+          "order": 3,
+          "view": "interior",
+          "options": [
+            {
+              "name": "Nero fabric",
+              "detail": "Woven, black",
+              "price": 0,
+              "order": 1,
+              "colour": "#1F1F21",
+              "isDefault": true
+            },
+            {
+              "name": "Cognac leather",
+              "detail": "Hand-stitched",
+              "price": 14000,
+              "order": 2,
+              "colour": "#8B5A3C"
+            },
+            {
+              "name": "Sabbia leather",
+              "detail": "Hand-stitched, light",
+              "price": 14000,
+              "order": 3,
+              "colour": "#CDB79E"
+            }
+          ]
+        },
+        {
+          "name": "Extras",
+          "selection": "multiple",
+          "required": false,
+          "order": 4,
+          "view": "none",
+          "options": [
+            {
+              "name": "Glass roof",
+              "detail": "Full length",
+              "price": 12000,
+              "order": 1
+            },
+            {
+              "name": "Sound by Teatro",
+              "detail": "16 speakers",
+              "price": 13000,
+              "order": 2
+            },
+            {
+              "name": "Carbon pack",
+              "detail": "Mirrors, spoiler and trim",
+              "price": 22000,
+              "order": 3
+            },
+            {
+              "name": "Winter package",
+              "detail": "Heated wheel and seats",
+              "price": 6000,
+              "order": 4
+            },
+            {
+              "name": "Track mode",
+              "detail": "Launch control and lap timer",
+              "price": 10000,
+              "order": 5
+            },
+            {
+              "name": "Ventilated seats",
+              "detail": "Front seats",
+              "price": 8000,
+              "order": 6
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

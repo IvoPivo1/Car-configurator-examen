@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" role="img" aria-label="Aurelia Vela, interior">
+<!-- Placeholder until the real car images are added (#16). -->
+<rect x="0" y="0" width="600" height="240" fill="#e7e7ea"/>
+<path d="M60 60 Q300 10 540 60 L540 90 Q300 50 60 90 Z" fill="#2a2c30"/>
+<circle cx="190" cy="140" r="46" fill="none" stroke="#2a2c30" stroke-width="12"/>
+<rect x="330" y="104" width="150" height="60" rx="8" fill="#0a0a0b"/>
+<rect x="90" y="196" width="160" height="44" rx="14" fill="#1F1F21"/><rect x="350" y="196" width="160" height="44" rx="14" fill="#1F1F21"/>
+</svg>
