@@ -15,113 +15,103 @@ const steps = [
   },
 ];
 
-const swatches = ["#7aa7ff", "#e8e8e3", "#2b2f36", "#b4302a"];
+const swatches = [
+  { name: "Fjord Green", colour: "#2f5d50" },
+  { name: "Arctic White", colour: "#edede8" },
+  { name: "Graphite Grey", colour: "#4a4f55" },
+  { name: "Aurelia Red", colour: "#8a3b2e" },
+];
 
 export default function Home() {
   return (
     <>
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <p className="text-lg font-semibold tracking-tight">ConfigAuto</p>
-          <p className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-medium tracking-wide text-accent uppercase">
-            Beta
+      <section
+        aria-labelledby="hero-heading"
+        className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-2"
+      >
+        <div className="motion-safe:animate-[fade-up_600ms_ease-out_both]">
+          <p className="text-sm font-medium text-muted">Car configurator</p>
+          <h1
+            id="hero-heading"
+            className="mt-4 text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl"
+          >
+            Design your next car, one choice at a time.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
+            Pick a brand and model, choose paint, wheels and interior, and watch the price update as
+            you go. Save your favourites and come back to them later.
+          </p>
+          <p className="mt-8 inline-flex items-center gap-3 rounded-full border border-line px-4 py-2.5 text-sm">
+            <span aria-hidden="true" className="relative flex size-2">
+              <span className="absolute inline-flex size-full rounded-full bg-[#2f5d50] opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-2 rounded-full bg-[#2f5d50]" />
+            </span>
+            We&apos;re building it now. The configurator opens soon.
           </p>
         </div>
-      </header>
 
-      <main className="flex-1">
-        <section
-          aria-labelledby="hero-heading"
-          className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-2"
-        >
-          <div className="motion-safe:animate-[fade-up_600ms_ease-out_both]">
-            <p className="text-sm font-medium tracking-wide text-accent uppercase">
-              Car configurator
-            </p>
-            <h1
-              id="hero-heading"
-              className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl"
-            >
-              Design your next car, one choice at a time.
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
-              Pick a brand and model, choose paint, wheels and interior, and watch the price update
-              as you go. Save your favourites and come back to them later.
-            </p>
-            <p className="mt-8 inline-flex items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
-              <span aria-hidden="true" className="relative flex size-2.5">
-                <span className="absolute inline-flex size-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-accent" />
-              </span>
-              We&apos;re building it now. The configurator opens soon.
-            </p>
+        <figure className="rounded-3xl border border-line p-3">
+          <div className="rounded-2xl bg-stage px-6 pt-14 pb-8">
+            <CarSilhouette className="w-full text-[#2f5d50]" />
           </div>
-
-          <figure className="rounded-2xl border border-border bg-surface p-6 shadow-2xl shadow-black/40">
-            <div className="rounded-xl bg-[radial-gradient(ellipse_at_top,#1f2a3d,#0b0d10_70%)] px-4 pt-10 pb-4">
-              <CarSilhouette className="w-full text-accent" />
-            </div>
-            <div aria-hidden="true" className="mt-6 grid gap-5 sm:grid-cols-2">
-              <div>
-                <p className="text-xs font-medium tracking-wide text-muted uppercase">Paint</p>
-                <div className="mt-3 flex gap-3">
-                  {swatches.map((colour, i) => (
-                    <span
-                      key={colour}
-                      className={`size-8 rounded-full border border-white/15 ${i === 0 ? "ring-2 ring-accent ring-offset-2 ring-offset-surface" : ""}`}
-                      style={{ backgroundColor: colour }}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-xs font-medium tracking-wide text-muted uppercase">Wheels</p>
-                <div className="mt-3 flex gap-2">
-                  {['18"', '19"', '20"'].map((size, i) => (
-                    <span
-                      key={size}
-                      className={`rounded-md border px-3 py-1.5 text-sm ${i === 1 ? "border-accent text-accent" : "border-border text-muted"}`}
-                    >
-                      {size}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <figcaption className="mt-6 border-t border-border pt-4 text-sm text-muted">
-              Preview of the configurator. Not interactive yet.
-            </figcaption>
-          </figure>
-        </section>
-
-        <section aria-labelledby="steps-heading" className="border-t border-border">
-          <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">
-            <h2 id="steps-heading" className="text-2xl font-semibold tracking-tight">
-              How it will work
-            </h2>
-            <ol className="mt-8 grid gap-6 md:grid-cols-3">
-              {steps.map((step, i) => (
-                <li key={step.title} className="rounded-xl border border-border bg-surface p-6">
+          <div aria-hidden="true" className="grid gap-6 px-3 pt-6 pb-3 sm:grid-cols-2">
+            <div>
+              <p className="text-xs font-medium text-muted">Paint · Fjord Green</p>
+              <div className="mt-3 flex gap-3">
+                {swatches.map((swatch, i) => (
                   <span
-                    aria-hidden="true"
-                    className="flex size-9 items-center justify-center rounded-full bg-accent/15 font-mono text-sm text-accent"
+                    key={swatch.name}
+                    className={`size-7 rounded-full border border-black/10 ${i === 0 ? "ring-2 ring-foreground ring-offset-2" : ""}`}
+                    style={{ backgroundColor: swatch.colour }}
+                  />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted">Wheels</p>
+              <div className="mt-3 inline-flex rounded-full bg-stage p-1">
+                {['19"', '20"', '21"'].map((size, i) => (
+                  <span
+                    key={size}
+                    className={`rounded-full px-3 py-1 text-sm ${i === 1 ? "bg-foreground text-inverse" : "text-muted"}`}
                   >
-                    {i + 1}
+                    {size}
                   </span>
-                  <h3 className="mt-4 font-semibold">{step.title}</h3>
-                  <p className="mt-2 leading-7 text-muted">{step.text}</p>
-                </li>
-              ))}
-            </ol>
+                ))}
+              </div>
+            </div>
           </div>
-        </section>
-      </main>
+          <figcaption className="mx-3 mt-3 border-t border-line pt-4 pb-1 text-sm text-muted">
+            Preview of the configurator. Not interactive yet.
+          </figcaption>
+        </figure>
+      </section>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-6 py-6 text-sm text-muted">
-          ConfigAuto is in beta. Features and design may change.
+      <section
+        id="how-it-works"
+        aria-labelledby="steps-heading"
+        className="scroll-mt-6 border-t border-line"
+      >
+        <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+          <h2 id="steps-heading" className="text-3xl font-semibold tracking-[-0.03em]">
+            How it will work
+          </h2>
+          <ol className="mt-10 grid gap-6 md:grid-cols-3">
+            {steps.map((step, i) => (
+              <li key={step.title} className="rounded-2xl bg-stage p-6">
+                <span
+                  aria-hidden="true"
+                  className="flex size-8 items-center justify-center rounded-full bg-background font-mono text-sm"
+                >
+                  {i + 1}
+                </span>
+                <h3 className="mt-5 font-semibold">{step.title}</h3>
+                <p className="mt-2 leading-7 text-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-      </footer>
+      </section>
     </>
   );
 }
