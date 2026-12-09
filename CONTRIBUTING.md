@@ -96,3 +96,13 @@ docs/                       ADRs and project documentation
 ## Environment variables
 
 Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` is committed.
+
+## Database (MongoDB Atlas)
+
+1. Create a free **M0** cluster in an EU region (for example Frankfurt `eu-central-1`, close to Vercel's `fra1`).
+2. **Database Access:** add a user with the built-in role **readWrite** on the `configauto` database only. Use a long generated password.
+3. **Network Access:** add your own IP for local development. For Vercel, use the Vercel–MongoDB Atlas integration, or allow `0.0.0.0/0` together with the strong password.
+4. **Connect → Drivers:** copy the connection string into `MONGODB_URI` in `.env.local` and set `MONGODB_DB=configauto`.
+5. Run `npm run db:check`. It connects, pings the database and lists the collections.
+
+In app code, always use `getDb()` from `src/lib/db/client.ts`. That module is marked `server-only`, so importing it from a Client Component fails the build. It reuses one connection across requests and across hot reloads in development.
