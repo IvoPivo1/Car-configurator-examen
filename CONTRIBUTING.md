@@ -75,3 +75,24 @@ An issue is done when:
 - [ ] It works with a keyboard and has visible focus
 - [ ] There are no console errors
 - [ ] Documentation is updated if needed
+
+## Folder structure
+
+```
+src/
+  app/                      routes, layouts and pages (Next.js App Router)
+  components/               shared UI components
+  features/configurator/    configurator UI, store and logic
+  lib/
+    db/                     MongoDB client and collections
+    auth/                   Better Auth setup and session helpers
+    pricing/                price calculation
+    validation/             Zod schemas
+  server/                   data access and Server Actions (server-only)
+scripts/                    seed and maintenance scripts
+docs/                       ADRs and project documentation
+```
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` is committed.
