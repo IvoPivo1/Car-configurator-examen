@@ -1,22 +1,37 @@
 @import "tailwindcss";
 
+/*
+ * Neutral theme (no brand). Matches the "Minimal" variables in the Figma redesign.
+ * Brand pages override the --brand-* variables with colours from the database (#36).
+ */
 :root {
-  color-scheme: dark;
-  --background: #0b0d10;
-  --surface: #14181e;
-  --border: #262c35;
-  --foreground: #f2f4f7;
-  --muted: #a3acb9;
-  --accent: #7aa7ff;
+  color-scheme: light;
+  --background: #ffffff;
+  --stage: #f4f4f5;
+  --line: #e7e7ea;
+  --foreground: #0a0a0b;
+  --muted: #6b6e76;
+  --inverse: #ffffff;
+  --focus: #2563eb;
+  --error: #d92d20;
+  --error-soft: #fef3f2;
+
+  --brand-primary: var(--foreground);
+  --brand-on-primary: var(--inverse);
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-border: var(--border);
+  --color-stage: var(--stage);
+  --color-line: var(--line);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
-  --color-accent: var(--accent);
+  --color-inverse: var(--inverse);
+  --color-focus: var(--focus);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-brand: var(--brand-primary);
+  --color-on-brand: var(--brand-on-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -27,8 +42,13 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+
+/* The main landmark gets focus from the skip link; it does not need a ring. */
+main:focus {
+  outline: none;
 }
 
 @keyframes fade-up {
