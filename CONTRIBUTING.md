@@ -96,3 +96,18 @@ docs/                       ADRs and project documentation
 ## Environment variables
 
 Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` is committed.
+
+## Continuous integration
+
+Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions:
+
+1. `npm ci`
+2. `npm run lint`
+3. `npm run format:check`
+4. `npm run typecheck`
+5. `npm test`
+6. `npm run build`
+
+The workflow uses dummy environment variables, so it never needs real secrets. Run the same commands locally before you push.
+
+To make CI required, go to **Settings → Branches → Add branch protection rule** for `main`, turn on **Require status checks to pass before merging**, and select **Lint, typecheck, test, build**.
