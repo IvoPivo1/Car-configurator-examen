@@ -1,6 +1,8 @@
 import "server-only";
 
 import type {
+  AdminBrand,
+  AdminCar,
   CatalogBrand,
   CatalogCategory,
   CatalogModel,
@@ -50,6 +52,13 @@ function toCategory(category: StoredModel["optionCategories"][number]): CatalogC
   };
 }
 
+function toModel(model: StoredModel): CatalogModel {
+  return {
+    ...toModelSummary(model),
+    optionCategories: model.optionCategories.map(toCategory).sort(byOrder),
+  };
+}
+
 /** All published brands. */
 export async function getBrands(): Promise<CatalogBrand[]> {
   return catalog.filter(({ brand }) => brand.published).map(({ brand }) => toBrand(brand));
@@ -75,9 +84,29 @@ export async function getModelWithOptions(
   const model = findPublishedBrand(brandSlug)?.models.find(
     (m) => m.published && m.slug === modelSlug,
   );
-  if (!model) return null;
-  return {
-    ...toModelSummary(model),
-    optionCategories: model.optionCategories.map(toCategory).sort(byOrder),
-  };
+  return model ? toModel(model) : null;
+}
+
+/*
+ * Admin panel. These include hidden brands and cars, so the pages that use them must
+ * check the admin role before real data is connected (#60).
+ */
+
+/** Every brand with its cars, including hidden ones. */
+export async function getAdminBrands(): Promise<AdminBrand[]> {
+  return catalog.map(({ brand, models }) => ({
+    ...toBrand(brand),
+    published: brand.published,
+    cars: models.map((model) => ({ ...toModel(model), published: model.published })),
+  }));
+}
+
+/** One car for editing, or `null` if it does not exist. */
+export async function getAdminCar(
+  brandSlug: string,
+  modelSlug: string,
+): Promise<{ brand: AdminBrand; car: AdminCar } | null> {
+  const brand = (await getAdminBrands()).find((b) => b.slug === brandSlug);
+  const car = brand?.cars.find((c) => c.slug === modelSlug);
+  return brand && car ? { brand, car } : null;
 }
