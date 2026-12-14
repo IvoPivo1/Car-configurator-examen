@@ -18,6 +18,8 @@
 
   --brand-primary: var(--foreground);
   --brand-on-primary: var(--inverse);
+  --brand-accent: var(--stage);
+  --brand-on-accent: var(--foreground);
 }
 
 @theme inline {
@@ -32,6 +34,8 @@
   --color-error-soft: var(--error-soft);
   --color-brand: var(--brand-primary);
   --color-on-brand: var(--brand-on-primary);
+  --color-brand-accent: var(--brand-accent);
+  --color-on-brand-accent: var(--brand-on-accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
