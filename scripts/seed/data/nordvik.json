@@ -204,7 +204,7 @@
         "exterior": "/cars/nordvik/strand/exterior.svg",
         "interior": "/cars/nordvik/strand/interior.svg"
       },
-      "published": true,
+      "published": false,
       "optionCategories": [
         {
           "name": "Colour",

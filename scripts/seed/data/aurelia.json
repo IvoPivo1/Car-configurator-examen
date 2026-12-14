@@ -15,7 +15,7 @@
       "background": "#FBF8F4",
       "text": "#1A1A1A"
     },
-    "published": true
+    "published": false
   },
   "models": [
     {
@@ -38,7 +38,7 @@
         "exterior": "/cars/aurelia/lira/exterior.svg",
         "interior": "/cars/aurelia/lira/interior.svg"
       },
-      "published": true,
+      "published": false,
       "optionCategories": [
         {
           "name": "Colour",
@@ -198,7 +198,7 @@
         "exterior": "/cars/aurelia/vela/exterior.svg",
         "interior": "/cars/aurelia/vela/interior.svg"
       },
-      "published": true,
+      "published": false,
       "optionCategories": [
         {
           "name": "Colour",
