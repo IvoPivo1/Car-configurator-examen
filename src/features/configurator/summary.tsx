@@ -3,7 +3,7 @@ import { useId } from "react";
 import type { CatalogCategory, CatalogOption } from "@/lib/catalog-types";
 import { formatPrice } from "@/lib/format-price";
 
-import { optionPrice } from "./option-card";
+import { optionPrice } from "./option-price";
 
 export type SelectedOptions = { category: CatalogCategory; options: CatalogOption[] }[];
 

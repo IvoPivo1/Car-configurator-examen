@@ -1,4 +1,4 @@
-import { formatPrice } from "@/lib/format-price";
+import { optionPrice } from "./option-price";
 
 type Props = {
   type: "radio" | "checkbox";
@@ -47,8 +47,4 @@ export function OptionCard({
       <span className="shrink-0 text-sm">{optionPrice(price)}</span>
     </label>
   );
-}
-
-export function optionPrice(price: number): string {
-  return price === 0 ? "Included" : `+ ${formatPrice(price)}`;
 }

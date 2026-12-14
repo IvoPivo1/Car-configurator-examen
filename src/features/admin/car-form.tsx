@@ -1,0 +1,134 @@
+import type { ReactNode } from "react";
+
+import { ChoiceField, SelectField, TextField } from "@/components/ui/field";
+import type { AdminCar } from "@/lib/catalog-types";
+
+import { DraftForm } from "./draft-form";
+import { ImageField } from "./image-field";
+
+/** Form for a new car, or for an existing one when `car` is given. */
+export function CarForm({
+  brands,
+  brandSlug,
+  car,
+}: {
+  brands: { slug: string; name: string }[];
+  brandSlug?: string;
+  car?: AdminCar;
+}) {
+  return (
+    <DraftForm saveLabel={car ? "Save car" : "Add car"} className="max-w-3xl">
+      <div className="grid gap-12">
+        <Group title="About the car">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField label="Name" name="name" required maxLength={60} defaultValue={car?.name} />
+            <SelectField label="Brand" name="brand" defaultValue={brandSlug}>
+              {brands.map((brand) => (
+                <option key={brand.slug} value={brand.slug}>
+                  {brand.name}
+                </option>
+              ))}
+            </SelectField>
+            <TextField
+              label="Short description"
+              name="tagline"
+              maxLength={120}
+              defaultValue={car?.tagline}
+              hint="Shown under the name, for example Electric SUV."
+            />
+            <TextField
+              label="Web address"
+              name="slug"
+              required
+              maxLength={60}
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              title="Small letters, numbers and dashes"
+              defaultValue={car?.slug}
+              hint="The last part of the link to the car. Small letters, numbers and dashes."
+            />
+            <TextField
+              label="Price without options in kr"
+              name="basePrice"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={1}
+              required
+              defaultValue={car?.basePrice}
+            />
+          </div>
+        </Group>
+
+        <Group title="Specs" text="Customers only see the ones you fill in.">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField label="Range" name="range" maxLength={40} defaultValue={car?.specs.range} />
+            <TextField
+              label="0–100 km/h"
+              name="acceleration"
+              maxLength={40}
+              defaultValue={car?.specs.acceleration}
+            />
+            <TextField label="Power" name="power" maxLength={40} defaultValue={car?.specs.power} />
+            <TextField
+              label="Seats"
+              name="seats"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={9}
+              defaultValue={car?.specs.seats}
+            />
+          </div>
+        </Group>
+
+        <Group
+          title="Pictures"
+          text="Use the same size and angle for the outside picture here and in the options."
+        >
+          <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2">
+            <ImageField
+              label="Outside"
+              name="exterior"
+              required
+              currentSrc={car?.images.exterior}
+            />
+            <ImageField label="Inside" name="interior" required currentSrc={car?.images.interior} />
+            <ImageField
+              label="Picture in the car list"
+              name="main"
+              required
+              currentSrc={car?.images.main.src}
+            />
+            <TextField
+              label="Describe the picture in the car list"
+              name="mainAlt"
+              required
+              maxLength={200}
+              defaultValue={car?.images.main.alt}
+              hint="Read aloud to people who can't see the picture."
+            />
+          </div>
+        </Group>
+
+        <Group title="Who can see it">
+          <ChoiceField
+            label="Show this car to customers"
+            name="published"
+            defaultChecked={car?.published}
+            hint="Leave this off until the options are ready."
+          />
+        </Group>
+      </div>
+    </DraftForm>
+  );
+}
+
+function Group({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="text-xl font-semibold tracking-[-0.02em]">{title}</legend>
+      {text && <p className="mt-1 text-sm text-muted">{text}</p>}
+      <div className="mt-5">{children}</div>
+    </fieldset>
+  );
+}

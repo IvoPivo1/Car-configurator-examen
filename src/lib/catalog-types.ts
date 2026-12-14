@@ -21,3 +21,8 @@ export type CatalogModelSummary = Pick<
 >;
 
 export type CatalogModel = CatalogModelSummary & { optionCategories: CatalogCategory[] };
+
+/** A model as the admin panel sees it, including hidden ones. */
+export type AdminCar = CatalogModel & Pick<Model, "published">;
+
+export type AdminBrand = CatalogBrand & Pick<Brand, "published"> & { cars: AdminCar[] };
