@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Logo } from "./logo";
 
 const links = [
-  { href: "/", label: "Home" },
+  { href: "/#cars", label: "Cars" },
   { href: "/#how-it-works", label: "How it works" },
 ];
 

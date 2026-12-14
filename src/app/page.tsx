@@ -1,9 +1,14 @@
+import { BrandCard } from "@/components/brand-card";
 import { CarSilhouette } from "@/components/car-silhouette";
+import { ModelRow } from "@/components/model-row";
+import { ButtonLink } from "@/components/ui/button-link";
+import { brandStyle } from "@/lib/brand-style";
+import { getBrands, getModelsByBrand } from "@/server/catalog";
 
 const steps = [
   {
-    title: "Choose a brand and model",
-    text: "Start with a brand you like and pick the model that suits you.",
+    title: "Choose a car",
+    text: "Look at the pictures, price and specs, and pick the car that suits you.",
   },
   {
     title: "Make it yours",
@@ -19,10 +24,16 @@ const swatches = [
   { name: "Fjord Green", colour: "#2f5d50" },
   { name: "Arctic White", colour: "#edede8" },
   { name: "Graphite Grey", colour: "#4a4f55" },
-  { name: "Aurelia Red", colour: "#8a3b2e" },
+  { name: "Midnight Blue", colour: "#1c2a4a" },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const brands = await getBrands();
+  // With one brand there is nothing to choose between, so show its cars right away.
+  const onlyBrand = brands.length === 1 ? brands[0] : null;
+  const cars = onlyBrand ? await getModelsByBrand(onlyBrand.slug) : [];
+  const onlyCar = cars.length === 1 ? cars[0] : null;
+
   return (
     <>
       <section
@@ -38,16 +49,21 @@ export default function Home() {
             Design your next car, one choice at a time.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
-            Pick a brand and model, choose paint, wheels and interior, and watch the price update as
-            you go. Save your favourites and come back to them later.
+            Pick a car, choose paint, wheels and interior, and watch the price update as you go.
+            Save your favourites and come back to them later.
           </p>
-          <p className="mt-8 inline-flex items-center gap-3 rounded-full border border-line px-4 py-2.5 text-sm">
-            <span aria-hidden="true" className="relative flex size-2">
-              <span className="absolute inline-flex size-full rounded-full bg-[#2f5d50] opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-2 rounded-full bg-[#2f5d50]" />
-            </span>
-            We&apos;re building it now. The configurator opens soon.
-          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            {onlyBrand && onlyCar ? (
+              <ButtonLink href={`/${onlyBrand.slug}/${onlyCar.slug}/configure`} prefetch>
+                Configure {onlyCar.name}
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="#cars">Choose a car</ButtonLink>
+            )}
+            <p className="text-sm text-muted">
+              In beta: your choices don&apos;t change the price yet, and you can&apos;t save a car.
+            </p>
+          </div>
         </div>
 
         <figure className="rounded-3xl border border-line p-3">
@@ -85,6 +101,35 @@ export default function Home() {
             Preview of the configurator. Not interactive yet.
           </figcaption>
         </figure>
+      </section>
+
+      <section
+        id="cars"
+        aria-labelledby="cars-heading"
+        className="scroll-mt-6 border-t border-line"
+      >
+        <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+          <h2 id="cars-heading" className="text-3xl font-semibold tracking-[-0.03em]">
+            {onlyBrand ? "Cars" : "Choose a brand"}
+          </h2>
+          {onlyBrand ? (
+            <ul style={brandStyle(onlyBrand.theme)} className="mt-10 grid gap-16">
+              {cars.map((car) => (
+                <li key={car.slug}>
+                  <ModelRow brandSlug={onlyBrand.slug} model={car} headingLevel="h3" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="mt-10 grid gap-6 md:grid-cols-2">
+              {brands.map((brand) => (
+                <li key={brand.slug}>
+                  <BrandCard brand={brand} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       <section
