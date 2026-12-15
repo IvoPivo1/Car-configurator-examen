@@ -55,6 +55,13 @@ main:focus {
   outline: none;
 }
 
+/* Option pictures fade in on top of the car when they are chosen. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;

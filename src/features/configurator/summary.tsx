@@ -1,33 +1,28 @@
+"use client";
+
 import { useId } from "react";
 
-import type { CatalogCategory, CatalogOption } from "@/lib/catalog-types";
+import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format-price";
 
 import { optionPrice } from "./option-price";
-
-export type SelectedOptions = { category: CatalogCategory; options: CatalogOption[] }[];
+import { useConfigurator, usePrice } from "./store-context";
 
 /** Everything that has been chosen, with prices. */
-export function Summary({
-  carName,
-  basePrice,
-  selected,
-  total,
-}: {
-  carName: string;
-  basePrice: number;
-  selected: SelectedOptions;
-  total: number;
-}) {
+export function Summary({ carName }: { carName: string }) {
   const noteId = useId();
+  const categories = useConfigurator((state) => state.model.optionCategories);
+  const reset = useConfigurator((state) => state.reset);
+  const { base, lines, total } = usePrice();
 
   return (
     <>
       <dl className="divide-y divide-line">
-        <Row label="Model" name={carName} price={formatPrice(basePrice)} />
-        {selected.map(({ category, options }) =>
-          options.length > 0 ? (
-            options.map((option) => (
+        <Row label="Model" name={carName} price={formatPrice(base)} />
+        {categories.map((category) => {
+          const chosen = lines.filter((line) => line.category.id === category.id);
+          return chosen.length > 0 ? (
+            chosen.map(({ option }) => (
               <Row
                 key={option.id}
                 label={category.name}
@@ -37,8 +32,8 @@ export function Summary({
             ))
           ) : (
             <Row key={category.id} label={category.name} name="None chosen" />
-          ),
-        )}
+          );
+        })}
         <div className="flex items-baseline justify-between gap-4 py-4 font-semibold">
           <dt>Total</dt>
           <dd>{formatPrice(total)}</dd>
@@ -55,6 +50,9 @@ export function Summary({
       <p id={noteId} className="mt-3 text-sm text-muted">
         You can save your car when accounts are ready.
       </p>
+      <Button variant="secondary" onClick={reset} className="mt-6">
+        Start over
+      </Button>
     </>
   );
 }

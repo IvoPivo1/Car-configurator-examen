@@ -1,8 +1,12 @@
+"use client";
+
 import type { CatalogCategory } from "@/lib/catalog-types";
 
+import { preloadLayer } from "./car-preview";
 import { OptionCard } from "./option-card";
+import { useChosen, useConfigurator } from "./store-context";
 
-/** Radio group for any category where the user picks one option. */
+/** Radio group for any category where the customer picks one option. */
 export function SingleChoice({
   category,
   labelledBy,
@@ -10,7 +14,8 @@ export function SingleChoice({
   category: CatalogCategory;
   labelledBy: string;
 }) {
-  const hasDefault = category.options.some((option) => option.isDefault);
+  const chosen = useChosen(category.id);
+  const select = useConfigurator((state) => state.select);
 
   return (
     <fieldset aria-labelledby={labelledBy} className="grid gap-3">
@@ -21,7 +26,8 @@ export function SingleChoice({
           value=""
           label="None"
           price={0}
-          defaultChecked={!hasDefault}
+          checked={chosen.length === 0}
+          onChange={() => select(category.id, null)}
         />
       )}
       {category.options.map((option) => (
@@ -34,7 +40,9 @@ export function SingleChoice({
           detail={option.detail}
           price={option.price}
           colour={option.colour}
-          defaultChecked={option.isDefault}
+          checked={chosen.includes(option.id)}
+          onChange={() => select(category.id, option.id)}
+          onPreview={option.layer ? () => preloadLayer(option.layer!) : undefined}
         />
       ))}
     </fieldset>

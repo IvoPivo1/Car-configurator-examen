@@ -1,8 +1,12 @@
+"use client";
+
 import type { CatalogCategory } from "@/lib/catalog-types";
 
+import { preloadLayer } from "./car-preview";
 import { OptionCard } from "./option-card";
+import { useChosen, useConfigurator } from "./store-context";
 
-/** Checkbox group for any category where the user can pick several options. */
+/** Checkbox group for any category where the customer can pick several options. */
 export function MultipleChoice({
   category,
   labelledBy,
@@ -10,6 +14,9 @@ export function MultipleChoice({
   category: CatalogCategory;
   labelledBy: string;
 }) {
+  const chosen = useChosen(category.id);
+  const toggle = useConfigurator((state) => state.toggle);
+
   return (
     <fieldset aria-labelledby={labelledBy} className="grid gap-3">
       {category.options.map((option) => (
@@ -22,7 +29,9 @@ export function MultipleChoice({
           detail={option.detail}
           price={option.price}
           colour={option.colour}
-          defaultChecked={option.isDefault}
+          checked={chosen.includes(option.id)}
+          onChange={() => toggle(category.id, option.id)}
+          onPreview={option.layer ? () => preloadLayer(option.layer!) : undefined}
         />
       ))}
     </fieldset>

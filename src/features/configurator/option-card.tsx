@@ -1,3 +1,5 @@
+import type { ChangeEventHandler } from "react";
+
 import { optionPrice } from "./option-price";
 
 type Props = {
@@ -9,7 +11,10 @@ type Props = {
   detail?: string;
   price: number;
   colour?: string;
-  defaultChecked?: boolean;
+  checked: boolean;
+  onChange: ChangeEventHandler<HTMLInputElement>;
+  /** Called when the option is pointed at or focused, before it is chosen. */
+  onPreview?: () => void;
 };
 
 /** One selectable option. The native radio or checkbox shows the choice without relying on colour. */
@@ -21,15 +26,22 @@ export function OptionCard({
   detail,
   price,
   colour,
-  defaultChecked,
+  checked,
+  onChange,
+  onPreview,
 }: Props) {
   return (
-    <label className="flex cursor-pointer items-center gap-4 rounded-xl border border-line p-4 transition-colors hover:border-muted has-checked:border-brand has-checked:ring-1 has-checked:ring-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus">
+    <label
+      onPointerEnter={onPreview}
+      className="flex cursor-pointer items-center gap-4 rounded-xl border border-line p-4 transition-colors hover:border-muted has-checked:border-brand has-checked:ring-1 has-checked:ring-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus"
+    >
       <input
         type={type}
         name={name}
         value={value}
-        defaultChecked={defaultChecked}
+        checked={checked}
+        onChange={onChange}
+        onFocus={onPreview}
         // The scroll margins keep a focused option clear of the sticky car and price bar.
         className="size-5 shrink-0 scroll-mt-72 scroll-mb-32 accent-brand focus-visible:outline-none! lg:scroll-mt-8"
       />

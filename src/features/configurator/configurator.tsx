@@ -4,25 +4,42 @@ import { useId, useState } from "react";
 import { flushSync } from "react-dom";
 
 import type { CatalogModel } from "@/lib/catalog-types";
+import type { Selections } from "@/lib/pricing/selections";
 
 import { CarPreview, type CarView } from "./car-preview";
 import { MultipleChoice } from "./multiple-choice";
 import { PriceBar } from "./price-bar";
 import { SingleChoice } from "./single-choice";
 import { StepNav } from "./step-nav";
-import { Summary, type SelectedOptions } from "./summary";
+import { ConfiguratorProvider } from "./store-context";
+import { Summary } from "./summary";
 
 const panel = "pt-6";
 const heading =
   "mb-5 scroll-mt-72 text-2xl font-semibold tracking-[-0.02em] focus:outline-none lg:scroll-mt-8";
 
 /**
- * Layout and step navigation of the configurator: one step per option category, then a summary.
- *
- * The options are not connected yet. The price and summary show the model's default choices
- * until the store (#26) and the price calculation (#27) are added.
+ * The configurator: one step per option category, then a summary.
+ * `saved` opens a saved configuration for editing (#44).
  */
-export function Configurator({ brandName, model }: { brandName: string; model: CatalogModel }) {
+export function Configurator({
+  brandName,
+  model,
+  saved,
+}: {
+  brandName: string;
+  model: CatalogModel;
+  saved?: Selections;
+}) {
+  return (
+    // A new store for each car, also when the same page shows another car.
+    <ConfiguratorProvider key={model.slug} model={model} saved={saved}>
+      <Steps brandName={brandName} model={model} />
+    </ConfiguratorProvider>
+  );
+}
+
+function Steps({ brandName, model }: { brandName: string; model: CatalogModel }) {
   const categories = model.optionCategories;
   const summaryStep = categories.length;
 
@@ -35,13 +52,6 @@ export function Configurator({ brandName, model }: { brandName: string; model: C
   );
 
   const carName = `${brandName} ${model.name}`;
-  const selected: SelectedOptions = categories.map((category) => ({
-    category,
-    options: category.options.filter((option) => option.isDefault),
-  }));
-  const total = selected
-    .flatMap(({ options }) => options)
-    .reduce((sum, option) => sum + option.price, model.basePrice);
 
   function goToStep(next: number) {
     // The summary shows the outside of the car. Steps with no view of their own keep the current one.
@@ -95,16 +105,10 @@ export function Configurator({ brandName, model }: { brandName: string; model: C
           <h2 id={headingId(summaryStep)} tabIndex={-1} className={heading}>
             Summary
           </h2>
-          <Summary
-            carName={carName}
-            basePrice={model.basePrice}
-            selected={selected}
-            total={total}
-          />
+          <Summary carName={carName} />
         </section>
 
         <PriceBar
-          total={total}
           onBack={step > 0 ? () => goToStep(step - 1) : undefined}
           onNext={step < summaryStep ? () => goToStep(step + 1) : undefined}
         />
