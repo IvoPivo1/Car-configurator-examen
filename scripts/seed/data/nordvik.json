@@ -53,35 +53,40 @@
               "price": 0,
               "order": 1,
               "colour": "#EDEDE8",
-              "isDefault": true
+              "isDefault": true,
+              "layer": "/cars/nordvik/fjord/layers/colour-arctic-white.svg"
             },
             {
               "name": "Graphite Grey",
               "detail": "Metallic",
               "price": 9500,
               "order": 2,
-              "colour": "#4A4F55"
+              "colour": "#4A4F55",
+              "layer": "/cars/nordvik/fjord/layers/colour-graphite-grey.svg"
             },
             {
               "name": "Fjord Green",
               "detail": "Metallic",
               "price": 12000,
               "order": 3,
-              "colour": "#2F5D50"
+              "colour": "#2F5D50",
+              "layer": "/cars/nordvik/fjord/layers/colour-fjord-green.svg"
             },
             {
               "name": "Midnight Blue",
               "detail": "Metallic",
               "price": 9500,
               "order": 4,
-              "colour": "#1C2A4A"
+              "colour": "#1C2A4A",
+              "layer": "/cars/nordvik/fjord/layers/colour-midnight-blue.svg"
             },
             {
               "name": "Desert Sand",
               "detail": "Matte",
               "price": 15000,
               "order": 5,
-              "colour": "#CDBB97"
+              "colour": "#CDBB97",
+              "layer": "/cars/nordvik/fjord/layers/colour-desert-sand.svg"
             }
           ]
         },
@@ -97,19 +102,22 @@
               "detail": "Silver",
               "price": 0,
               "order": 1,
-              "isDefault": true
+              "isDefault": true,
+              "layer": "/cars/nordvik/fjord/layers/wheels-19-aero.svg"
             },
             {
               "name": "20\" Sport",
               "detail": "Grey",
               "price": 9000,
-              "order": 2
+              "order": 2,
+              "layer": "/cars/nordvik/fjord/layers/wheels-20-sport.svg"
             },
             {
               "name": "21\" Sport",
               "detail": "Black",
               "price": 18000,
-              "order": 3
+              "order": 3,
+              "layer": "/cars/nordvik/fjord/layers/wheels-21-sport.svg"
             }
           ]
         },
@@ -126,14 +134,16 @@
               "price": 0,
               "order": 1,
               "colour": "#3B3D40",
-              "isDefault": true
+              "isDefault": true,
+              "layer": "/cars/nordvik/fjord/layers/interior-charcoal-wool.svg"
             },
             {
               "name": "Light ash wool",
               "detail": "Recycled wool, light",
               "price": 6000,
               "order": 2,
-              "colour": "#D9D4CA"
+              "colour": "#D9D4CA",
+              "layer": "/cars/nordvik/fjord/layers/interior-light-ash-wool.svg"
             }
           ]
         },
