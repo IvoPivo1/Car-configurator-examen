@@ -1,15 +1,35 @@
-import Image from "next/image";
+"use client";
+
+import Image, { getImageProps } from "next/image";
+import { useState } from "react";
+import { preload } from "react-dom";
 
 import type { CatalogModelSummary } from "@/lib/catalog-types";
 
+import { usePrice } from "./store-context";
+
 export type CarView = "exterior" | "interior";
 
-const views: { value: CarView; label: string }[] = [
-  { value: "exterior", label: "Exterior" },
-  { value: "interior", label: "Interior" },
+const views: { value: CarView; label: string; alt: string }[] = [
+  { value: "exterior", label: "Exterior", alt: "outside" },
+  { value: "interior", label: "Interior", alt: "inside" },
 ];
 
-/** The car picture with a switch between outside and inside. */
+// Every picture of a car has the same size, so the layers line up.
+const WIDTH = 600;
+const HEIGHT = 240;
+const SIZES = "(min-width: 1024px) 640px, 100vw";
+
+/** Starts loading an option's picture before it is chosen, so it shows at once. */
+export function preloadLayer(src: string) {
+  const { props } = getImageProps({ src, alt: "", width: WIDTH, height: HEIGHT, sizes: SIZES });
+  preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes });
+}
+
+/**
+ * The car picture with a switch between outside and inside. Options with their own picture
+ * are drawn on top of the base picture, in category order.
+ */
 export function CarPreview({
   carName,
   images,
@@ -21,6 +41,17 @@ export function CarPreview({
   view: CarView;
   onViewChange: (view: CarView) => void;
 }) {
+  const { lines } = usePrice();
+  // A missing picture is left out, so the rest of the car still shows.
+  const [failed, setFailed] = useState<string[]>([]);
+
+  const shown = lines.filter(({ category }) => category.view === view);
+  const layers = shown
+    .map(({ option }) => option.layer)
+    .filter((src): src is string => !!src && !failed.includes(src));
+  const described = shown.map(({ option }) => option.name).join(", ");
+  const viewAlt = views.find((v) => v.value === view)?.alt;
+
   return (
     <div className="rounded-3xl bg-brand-accent p-3 md:p-6">
       <div
@@ -40,17 +71,32 @@ export function CarPreview({
           </button>
         ))}
       </div>
-      <Image
-        // A new element per view, so the old picture never shows with the new alt text.
-        key={view}
-        src={images[view]}
-        alt={`${carName}, ${view}`}
-        width={600}
-        height={240}
-        preload={view === "exterior"}
-        sizes="(min-width: 1024px) 640px, 100vw"
-        className="mx-auto mt-3 h-auto w-full max-w-md rounded-xl md:mt-6 lg:my-10 lg:max-w-none"
-      />
+      <div className="relative mx-auto mt-3 w-full max-w-md overflow-hidden rounded-xl md:mt-6 lg:my-10 lg:max-w-none">
+        <Image
+          // A new element per view, so the old picture never shows with the new description.
+          key={view}
+          src={images[view]}
+          alt={`${carName} seen from ${viewAlt}${described ? `: ${described}` : ""}`}
+          width={WIDTH}
+          height={HEIGHT}
+          preload={view === "exterior"}
+          sizes={SIZES}
+          className="h-auto w-full"
+        />
+        {layers.map((src) => (
+          <Image
+            key={src}
+            src={src}
+            alt=""
+            width={WIDTH}
+            height={HEIGHT}
+            sizes={SIZES}
+            loading="eager"
+            onError={() => setFailed((list) => [...list, src])}
+            className="absolute inset-0 h-full w-full motion-safe:animate-[fade-in_200ms_ease-out]"
+          />
+        ))}
+      </div>
     </div>
   );
 }

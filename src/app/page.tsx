@@ -61,7 +61,7 @@ export default async function Home() {
               <ButtonLink href="#cars">Choose a car</ButtonLink>
             )}
             <p className="text-sm text-muted">
-              In beta: your choices don&apos;t change the price yet, and you can&apos;t save a car.
+              In beta: you can try every option, but you can&apos;t save a car yet.
             </p>
           </div>
         </div>
