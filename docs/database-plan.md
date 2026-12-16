@@ -14,8 +14,9 @@
 | `session`        | Better Auth | Login sessions                                                 |
 | `account`        | Better Auth | Password hashes and provider links                             |
 | `verification`   | Better Auth | Verification tokens                                            |
+| `rateLimit`      | Better Auth | Counts recent login and register attempts to block guessing    |
 
-The four Better Auth collections are created and managed by `@better-auth/mongo-adapter`. The app only adds the `role` field to `user` and reads `user._id` when saving configurations.
+The Better Auth collections are created and managed by `@better-auth/mongo-adapter`. `rateLimit` is stored in the database because on Vercel each request can run on a different server, so counting in memory would not work. The app only adds the `role` field to `user` and reads `user._id` when saving configurations.
 
 ## Diagram
 
@@ -197,7 +198,7 @@ Better Auth owns this collection. The app adds one field through `user.additiona
 role: { type: "string", defaultValue: "user", input: false }  // "user" | "admin"
 ```
 
-`input: false` means the field cannot be set from the register form, so nobody can sign themselves up as admin. Admins are set by hand in the database or by the seed script (#60). Check the exact config shape against the Better Auth docs when setting it up (#37).
+`input: false` means the field cannot be set from the register form, so nobody can sign themselves up as admin. Admins are set by hand in the database or by the seed script (#60). The config is in `src/lib/auth/auth.ts`.
 
 ## Validation in code
 
