@@ -17,8 +17,19 @@ jobs:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # A throwaway database, so the build can read the cars without real secrets.
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      # Dummy values so the build never needs real secrets.
+      # Test values only. MONGODB_URI points at the database service above.
       MONGODB_URI: mongodb://127.0.0.1:27017
       MONGODB_DB: configauto-ci
       BETTER_AUTH_SECRET: ci-dummy-secret-not-used-in-production
@@ -46,6 +57,9 @@ jobs:
 
       - name: Test
         run: npm test
+
+      - name: Fill the test database
+        run: npm run seed
 
       - name: Build
         run: npm run build

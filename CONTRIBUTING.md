@@ -128,5 +128,6 @@ The brands, models and options live in `scripts/seed/data/<brand>.json`, one fil
 - `npm run seed -- --check` validates the files with the Zod schemas and checks that every image path exists in `public/`. It does not need a database, and the same checks run in `npm test`.
 - `npm run seed` does the same checks, then creates the indexes and upserts everything. It is safe to run again: brands are matched by slug, models by brand and slug, and existing categories and options keep their ids (matched by name), so saved configurations keep working.
 - The car pictures in `public/cars/` are simple SVG placeholders until the real images are added (#16).
+- The pages read the cars from the database, so `npm run build` needs a database that has been seeded. CI starts its own empty MongoDB and runs `npm run seed` before the build.
 
 In app code, always use `getDb()` from `src/lib/db/client.ts`. That module is marked `server-only`, so importing it from a Client Component fails the build. It reuses one connection across requests and across hot reloads in development.
