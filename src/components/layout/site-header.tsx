@@ -10,7 +10,7 @@ const links = [
 export function SiteHeader() {
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-6 sm:gap-6">
         <Logo />
         <nav aria-label="Main">
           <ul className="flex items-center gap-1 sm:gap-2">
