@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import { ModelRow } from "@/components/model-row";
@@ -26,8 +25,7 @@ export default async function BrandPage({ params }: PageProps<"/[brand]">) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-12 md:py-16">
-      <Image src={brand.logo.src} alt={brand.logo.alt} width={48} height={48} />
-      <h1 className="mt-6 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
+      <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
         {brand.name} models
       </h1>
       <p className="mt-4 max-w-xl text-lg leading-8 text-muted">{brand.description}</p>
