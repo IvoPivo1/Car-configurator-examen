@@ -1,15 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 rounded-md">
-      <span
-        aria-hidden="true"
-        className="flex size-7 items-center justify-center rounded-lg bg-foreground text-xs font-semibold text-inverse"
-      >
-        C
-      </span>
-      <span className="text-[15px] font-semibold tracking-tight">ConfigAuto</span>
+    <Link href="/" className="flex shrink-0 items-center rounded-md">
+      {/* The header is on every page, so load the logo straight away instead of lazily. */}
+      <Image
+        src="/configauto-logo.svg"
+        alt="ConfigAuto"
+        width={1621}
+        height={258}
+        loading="eager"
+        className="h-5 w-auto sm:h-6"
+      />
     </Link>
   );
 }
