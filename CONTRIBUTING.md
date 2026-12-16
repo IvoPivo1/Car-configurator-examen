@@ -112,6 +112,9 @@ docs/                       ADRs and project documentation
 
 Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` is committed.
 
+- `BETTER_AUTH_SECRET` signs the login cookies. Generate a random one with `npx @better-auth/cli secret` (at least 32 characters). Use a different secret for each environment.
+- `BETTER_AUTH_URL` is the address the app runs on, for example `http://localhost:3000`. Login requests from other addresses are refused.
+
 ## Database (MongoDB Atlas)
 
 1. Create a free **M0** cluster in an EU region (for example Frankfurt `eu-central-1`, close to Vercel's `fra1`).

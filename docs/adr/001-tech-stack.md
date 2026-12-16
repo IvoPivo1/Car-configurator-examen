@@ -52,7 +52,7 @@ Vercel compatibility:
 
 - Next.js, Server Actions and Route Handlers run natively on Vercel Functions.
 - Better Auth and the MongoDB driver need the Node.js runtime, not Edge.
-- Pin `export const runtime = "nodejs"` wherever it matters.
+- Node.js is the default runtime. With Cache Components the `runtime` export is not allowed, so it is left out (checked against the Next.js 16.5 docs).
 
 ## Consequences
 
