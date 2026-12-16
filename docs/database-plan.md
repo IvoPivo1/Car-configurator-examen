@@ -242,3 +242,13 @@ Better Auth creates the indexes for its own collections.
 | My configurations  | `configurations.find({ userId }).sort({ updatedAt: -1 })`                                                                         |
 | Edit / delete      | `configurations.updateOne / deleteOne({ _id, userId })`                                                                           |
 | Admin overview     | `brands.find()` and `models.find()` including unpublished                                                                         |
+
+The pages never query the database directly. They call the functions in `src/server/catalog.ts`, which turn the documents into plain objects with string ids (`src/lib/catalog-mapping.ts`), so no `ObjectId` or date reaches the browser.
+
+## Caching
+
+The catalogue (brands, models and options) changes only when an admin edits it, so every catalogue read uses `"use cache"` with `cacheLife("hours")` and the tag `catalog`:
+
+- The pages are built ahead of time from the database and refreshed in the background at most once an hour.
+- When the admin panel saves a change (#62–#64, #67), it calls `updateTag("catalog")`, so customers see the change straight away.
+- Saved configurations belong to one user and are never cached.

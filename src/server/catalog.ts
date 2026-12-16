@@ -1,79 +1,109 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+
+import {
+  toAdminCar,
+  toCatalogBrand,
+  toCatalogModel,
+  toCatalogModelSummary,
+  type BrandDocument,
+  type ModelDocument,
+  type ModelSummaryDocument,
+} from "@/lib/catalog-mapping";
 import type {
   AdminBrand,
   AdminCar,
   CatalogBrand,
-  CatalogCategory,
   CatalogModel,
   CatalogModelSummary,
 } from "@/lib/catalog-types";
-import { brandInputSchema, modelInputSchema } from "@/lib/validation/catalog";
-
-import aurelia from "../../scripts/seed/data/aurelia.json";
-import nordvik from "../../scripts/seed/data/nordvik.json";
+import { getCollections } from "@/lib/db/client";
 
 /*
- * Temporary data source: reads the seed files so the pages can be built before
- * the database is connected. #25 replaces the function bodies with MongoDB
- * queries. The pages only depend on the function signatures below.
+ * Reads brands, models and options from MongoDB.
+ *
+ * The catalogue rarely changes, so every read is cached for an hour. When the admin
+ * panel saves a change it must call `updateTag(CATALOG_TAG)`, so customers see the
+ * change straight away instead of after the hour.
  */
 
-const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order;
+export const CATALOG_TAG = "catalog";
 
-const catalog = [nordvik, aurelia].map((file) => ({
-  brand: brandInputSchema.parse(file.brand),
-  models: file.models.map((model) => modelInputSchema.parse(model)),
-}));
+const brandFields = {
+  _id: 1,
+  slug: 1,
+  name: 1,
+  description: 1,
+  logo: 1,
+  theme: 1,
+  published: 1,
+} as const;
 
-type StoredModel = (typeof catalog)[number]["models"][number];
+const modelSummaryFields = {
+  _id: 1,
+  brandId: 1,
+  slug: 1,
+  name: 1,
+  tagline: 1,
+  basePrice: 1,
+  specs: 1,
+  images: 1,
+  published: 1,
+} as const;
 
-function findPublishedBrand(slug: string) {
-  return catalog.find(({ brand }) => brand.published && brand.slug === slug);
-}
+const modelFields = { ...modelSummaryFields, optionCategories: 1 } as const;
 
-function toBrand({ slug, name, description, logo, theme }: CatalogBrand): CatalogBrand {
-  return { slug, name, description, logo, theme };
-}
+/** Cheapest model first. */
+const modelOrder = { basePrice: 1, name: 1 } as const;
 
-function toModelSummary(model: StoredModel): CatalogModelSummary {
-  const { slug, name, tagline, basePrice, specs, images } = model;
-  return { slug, name, tagline, basePrice, specs, images };
-}
-
-/** The seed files have no ids. Names are unique within their parent, so they work as ids here. */
-function toCategory(category: StoredModel["optionCategories"][number]): CatalogCategory {
-  return {
-    ...category,
-    id: category.name,
-    options: category.options
-      .map((option) => ({ ...option, id: `${category.name}/${option.name}` }))
-      .sort(byOrder),
-  };
-}
-
-function toModel(model: StoredModel): CatalogModel {
-  return {
-    ...toModelSummary(model),
-    optionCategories: model.optionCategories.map(toCategory).sort(byOrder),
-  };
+async function findPublishedBrand(slug: string): Promise<BrandDocument | null> {
+  const { brands } = await getCollections();
+  return brands.findOne<BrandDocument>({ slug, published: true }, { projection: brandFields });
 }
 
 /** All published brands. */
 export async function getBrands(): Promise<CatalogBrand[]> {
-  return catalog.filter(({ brand }) => brand.published).map(({ brand }) => toBrand(brand));
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  const { brands } = await getCollections();
+  const docs = await brands
+    .find<BrandDocument>({ published: true }, { projection: brandFields })
+    .sort({ name: 1 })
+    .toArray();
+  return docs.map(toCatalogBrand);
 }
 
 /** One published brand, or `null` if the slug is unknown. */
 export async function getBrandBySlug(slug: string): Promise<CatalogBrand | null> {
-  const entry = findPublishedBrand(slug);
-  return entry ? toBrand(entry.brand) : null;
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  const brand = await findPublishedBrand(slug);
+  return brand ? toCatalogBrand(brand) : null;
 }
 
 /** The published models of a brand, without their options. */
 export async function getModelsByBrand(brandSlug: string): Promise<CatalogModelSummary[]> {
-  const models = findPublishedBrand(brandSlug)?.models ?? [];
-  return models.filter((model) => model.published).map(toModelSummary);
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  const brand = await findPublishedBrand(brandSlug);
+  if (!brand) return [];
+
+  const { models } = await getCollections();
+  const docs = await models
+    .find<ModelSummaryDocument>(
+      { brandId: brand._id, published: true },
+      { projection: modelSummaryFields },
+    )
+    .sort(modelOrder)
+    .toArray();
+  return docs.map(toCatalogModelSummary);
 }
 
 /** One published model with its option categories in order, or `null` if it does not exist. */
@@ -81,23 +111,42 @@ export async function getModelWithOptions(
   brandSlug: string,
   modelSlug: string,
 ): Promise<CatalogModel | null> {
-  const model = findPublishedBrand(brandSlug)?.models.find(
-    (m) => m.published && m.slug === modelSlug,
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  const brand = await findPublishedBrand(brandSlug);
+  if (!brand) return null;
+
+  const { models } = await getCollections();
+  const model = await models.findOne<ModelDocument>(
+    { brandId: brand._id, slug: modelSlug, published: true },
+    { projection: modelFields },
   );
-  return model ? toModel(model) : null;
+  return model ? toCatalogModel(model) : null;
 }
 
 /*
  * Admin panel. These include hidden brands and cars, so the pages that use them must
- * check the admin role before real data is connected (#60).
+ * check the admin role (#60) before the admin panel goes live.
  */
 
 /** Every brand with its cars, including hidden ones. */
 export async function getAdminBrands(): Promise<AdminBrand[]> {
-  return catalog.map(({ brand, models }) => ({
-    ...toBrand(brand),
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  const { brands, models } = await getCollections();
+  const [brandDocs, modelDocs] = await Promise.all([
+    brands.find<BrandDocument>({}, { projection: brandFields }).sort({ name: 1 }).toArray(),
+    models.find<ModelDocument>({}, { projection: modelFields }).sort(modelOrder).toArray(),
+  ]);
+
+  return brandDocs.map((brand) => ({
+    ...toCatalogBrand(brand),
     published: brand.published,
-    cars: models.map((model) => ({ ...toModel(model), published: model.published })),
+    cars: modelDocs.filter((model) => model.brandId.equals(brand._id)).map(toAdminCar),
   }));
 }
 
