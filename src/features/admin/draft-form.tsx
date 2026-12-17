@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 /**
  * Form with a save button. The browser checks the fields, but nothing is stored yet:
- * saving needs the database and the admin role check (#60).
+ * saving cars comes with #67. Categories and options save through `AdminForm`.
  */
 export function DraftForm({
   saveLabel,

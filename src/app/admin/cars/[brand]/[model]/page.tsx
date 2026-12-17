@@ -25,6 +25,7 @@ export default async function EditOptionsPage({ params }: Props) {
   if (!data) notFound();
   const { brand, car } = data;
   const stepCount = car.optionCategories.length;
+  const ref = { brand: brand.slug, model: car.slug };
 
   return (
     <>
@@ -36,13 +37,14 @@ export default async function EditOptionsPage({ params }: Props) {
             Each category is a step in the configurator, in this order.
           </p>
         </div>
-        <CategoryDialog step={stepCount + 1} stepCount={stepCount + 1} />
+        <CategoryDialog car={ref} step={stepCount + 1} stepCount={stepCount + 1} />
       </div>
       {stepCount > 0 ? (
         <div className="mt-8 grid gap-6">
           {car.optionCategories.map((category, i) => (
             <CategorySection
               key={category.id}
+              car={ref}
               category={category}
               step={i + 1}
               stepCount={stepCount}

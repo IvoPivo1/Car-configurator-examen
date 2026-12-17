@@ -2,10 +2,21 @@
 
 import { useId, useState } from "react";
 
+import { describedBy, FieldMessages } from "@/components/ui/field";
 import { HEX_COLOUR } from "@/lib/color/contrast";
 
+const HINT = "Shown as a round sample next to the option, for example #2F5D50.";
+
 /** Colour code as text, with a colour picker that fills it in. */
-export function ColourField({ name, defaultValue = "" }: { name: string; defaultValue?: string }) {
+export function ColourField({
+  name,
+  defaultValue = "",
+  error,
+}: {
+  name: string;
+  defaultValue?: string;
+  error?: string;
+}) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
 
@@ -30,13 +41,12 @@ export function ColourField({ name, defaultValue = "" }: { name: string; default
           onChange={(event) => setValue(event.target.value)}
           pattern="#[0-9A-Fa-f]{6}"
           title="# and six characters (0-9 or A-F), for example #2F5D50"
-          aria-describedby={`${id}-hint`}
-          className="block h-11 w-full min-w-0 rounded-lg border border-muted bg-background px-3 text-base"
+          aria-describedby={describedBy(id, HINT, error)}
+          aria-invalid={error ? true : undefined}
+          className={`block h-11 w-full min-w-0 rounded-lg border bg-background px-3 text-base ${error ? "border-2 border-error" : "border-muted"}`}
         />
       </div>
-      <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
-        Shown as a round sample next to the option, for example #2F5D50.
-      </p>
+      <FieldMessages id={id} hint={HINT} error={error} />
     </div>
   );
 }

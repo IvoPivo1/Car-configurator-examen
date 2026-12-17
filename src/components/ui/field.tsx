@@ -1,7 +1,8 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 
-const control =
-  "mt-1.5 block h-11 w-full rounded-lg border border-muted bg-background px-3 text-base text-foreground";
+const controlBase =
+  "mt-1.5 block h-11 w-full rounded-lg bg-background px-3 text-base text-foreground";
+const control = `${controlBase} border border-muted`;
 
 type Shared = { label: string; hint?: ReactNode };
 
@@ -39,8 +40,9 @@ export function FieldMessages({
   );
 }
 
+/** Input looks. A field with an error gets a thicker red border instead of the grey one. */
 export const controlStyles = (error?: string) =>
-  error ? `${control} border-2 border-error` : control;
+  error ? `${controlBase} border-2 border-error` : control;
 
 /**
  * Labelled text or number input. Fields that are not required say so in the label.

@@ -1,15 +1,18 @@
 import { optionPrice } from "@/features/configurator/option-price";
 import type { CatalogCategory } from "@/lib/catalog-types";
 
+import type { CarRef } from "./actions";
 import { CategoryDialog } from "./category-dialog";
 import { OptionDialog } from "./option-dialog";
 
 /** One option category with its options, as a step in the configurator. */
 export function CategorySection({
+  car,
   category,
   step,
   stepCount,
 }: {
+  car: CarRef;
   category: CatalogCategory;
   step: number;
   stepCount: number;
@@ -25,7 +28,7 @@ export function CategorySection({
           </h3>
           <p className="mt-1 text-sm text-muted">{choiceRule(category)}</p>
         </div>
-        <CategoryDialog step={step} stepCount={stepCount} category={category} />
+        <CategoryDialog car={car} step={step} stepCount={stepCount} category={category} />
       </div>
 
       {category.options.length > 0 ? (
@@ -50,7 +53,7 @@ export function CategorySection({
                 {option.isDefault && <p className="text-sm text-muted">Chosen from the start</p>}
                 <p className="text-sm sm:w-28 sm:text-right">{optionPrice(option.price)}</p>
               </div>
-              <OptionDialog category={category} option={option} />
+              <OptionDialog car={car} category={category} option={option} />
             </li>
           ))}
         </ul>
@@ -61,7 +64,7 @@ export function CategorySection({
       )}
 
       <div className="p-5 sm:px-6">
-        <OptionDialog category={category} />
+        <OptionDialog car={car} category={category} />
       </div>
     </section>
   );
