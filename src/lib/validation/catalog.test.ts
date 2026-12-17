@@ -97,6 +97,10 @@ describe("optionCategoryInputSchema", () => {
     expect(optionCategoryInputSchema.safeParse(two).success).toBe(false);
   });
 
+  it("allows a required category with no options yet", () => {
+    expect(optionCategoryInputSchema.safeParse({ ...paint, options: [] }).success).toBe(true);
+  });
+
   it("allows no defaults in a multiple-choice category", () => {
     const extras = {
       ...paint,

@@ -118,7 +118,11 @@ function checkCategory(
 ) {
   const defaults = category.options.filter((o) => o.isDefault).length;
 
-  if (category.selection === "single" && category.required && defaults !== 1) {
+  // An empty category is allowed while the admin is still adding options. Customers
+  // only see categories that have options.
+  const hasOptions = category.options.length > 0;
+
+  if (category.selection === "single" && category.required && hasOptions && defaults !== 1) {
     ctx.addIssue({
       code: "custom",
       path: ["options"],
