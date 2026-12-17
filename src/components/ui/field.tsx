@@ -5,9 +5,56 @@ const control =
 
 type Shared = { label: string; hint?: ReactNode };
 
-/** Labelled text or number input. Fields that are not required say so in the label. */
-export function TextField({ label, hint, ...props }: Shared & ComponentProps<"input">) {
-  const id = useId();
+/** Error text and outline for a field with a problem. */
+export type FieldError = { error?: string };
+
+/** The ids of the hint and error, for `aria-describedby`. Error first, so it is read first. */
+export function describedBy(id: string, hint: unknown, error: unknown) {
+  return [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
+}
+
+export function FieldMessages({
+  id,
+  hint,
+  error,
+}: {
+  id: string;
+  hint?: ReactNode;
+  error?: string;
+}) {
+  return (
+    <>
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-error">
+          <span className="sr-only">Error: </span>
+          {error}
+        </p>
+      )}
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
+          {hint}
+        </p>
+      )}
+    </>
+  );
+}
+
+export const controlStyles = (error?: string) =>
+  error ? `${control} border-2 border-error` : control;
+
+/**
+ * Labelled text or number input. Fields that are not required say so in the label.
+ * Pass `id` when something else links to the field, such as an error summary.
+ */
+export function TextField({
+  label,
+  hint,
+  error,
+  id: givenId,
+  ...props
+}: Shared & FieldError & ComponentProps<"input">) {
+  const generatedId = useId();
+  const id = givenId ?? generatedId;
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium">
@@ -17,15 +64,12 @@ export function TextField({ label, hint, ...props }: Shared & ComponentProps<"in
       <input
         id={id}
         type="text"
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        className={control}
+        aria-describedby={describedBy(id, hint, error)}
+        aria-invalid={error ? true : undefined}
+        className={controlStyles(error)}
         {...props}
       />
-      {hint && (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
-          {hint}
-        </p>
-      )}
+      <FieldMessages id={id} hint={hint} error={error} />
     </div>
   );
 }
