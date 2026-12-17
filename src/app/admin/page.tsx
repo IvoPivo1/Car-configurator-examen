@@ -7,11 +7,16 @@ import { brandStyle } from "@/lib/brand-style";
 import type { AdminBrand, AdminCar } from "@/lib/catalog-types";
 import { formatPrice } from "@/lib/format-price";
 import { getAdminBrands } from "@/server/catalog";
+import { requireAdmin } from "@/server/session";
+
+// Checks the admin role on every visit.
+export const instant = false;
 
 // The title template in the admin layout only applies to the pages below this one.
 export const metadata: Metadata = { title: { absolute: "All cars · Admin · ConfigAuto" } };
 
 export default async function AdminPage() {
+  await requireAdmin("/admin");
   const brands = await getAdminBrands();
 
   return (

@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 
 import { CarForm } from "@/features/admin/car-form";
 import { getAdminBrands } from "@/server/catalog";
+import { requireAdmin } from "@/server/session";
+
+// Checks the admin role on every visit.
+export const instant = false;
 
 export const metadata: Metadata = { title: "Add car" };
 
 export default async function NewCarPage() {
+  await requireAdmin("/admin/cars/new");
   const brands = await getAdminBrands();
 
   return (

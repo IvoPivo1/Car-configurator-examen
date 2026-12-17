@@ -100,7 +100,7 @@ src/
   features/configurator/    configurator UI, store and logic
   lib/
     db/                     MongoDB client and collections
-    auth/                   Better Auth setup and session helpers
+    auth/                   Better Auth setup, form rules and roles
     pricing/                price calculation
     validation/             Zod schemas
   server/                   data access and Server Actions (server-only)
@@ -113,7 +113,8 @@ docs/                       ADRs and project documentation
 Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` is committed.
 
 - `BETTER_AUTH_SECRET` signs the login cookies. Generate a random one with `npx @better-auth/cli secret` (at least 32 characters). Use a different secret for each environment.
-- `BETTER_AUTH_URL` is the address the app runs on, for example `http://localhost:3000`. Login requests from other addresses are refused.
+- `BETTER_AUTH_URL` is the address the app runs on, for example `http://localhost:3000`. Login requests from other addresses are refused. Open the app on exactly that address (not `127.0.0.1` or the network address), or login and register fail.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` are the test admin account. See [Admin account](#admin-account).
 
 ## Database (MongoDB Atlas)
 
@@ -123,6 +124,8 @@ Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` 
 4. **Connect → Drivers:** copy the connection string into `MONGODB_URI` in `.env.local` and set `MONGODB_DB=configauto`.
 5. Run `npm run db:check`. It connects, pings the database and lists the collections.
 6. Run `npm run seed` to create the indexes and fill the database with the two brands.
+
+7. Run `npm run admin:create` to create the test admin account.
 
 ### Seed data
 
@@ -134,3 +137,11 @@ The brands, models and options live in `scripts/seed/data/<brand>.json`, one fil
 - The pages read the cars from the database, so `npm run build` needs a database that has been seeded. CI starts its own empty MongoDB and runs `npm run seed` before the build.
 
 In app code, always use `getDb()` from `src/lib/db/client.ts`. That module is marked `server-only`, so importing it from a Client Component fails the build. It reuses one connection across requests and across hot reloads in development.
+
+## Admin account
+
+Only users with the `admin` role can open `/admin`. Nobody can get the role by registering.
+
+- Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.local`, then run `npm run admin:create`. It creates the account and gives it the admin role. If the email already has an account, it only gives it the role and leaves the password alone, so it is safe to run again.
+- Log in at `/login`. The header then shows an **Admin** link.
+- Every admin page calls `requireAdmin()` from `src/server/session.ts`. Visitors who are not logged in go to the login page; logged-in users without the role get the 403 page (`src/app/forbidden.tsx`). Admin Server Actions must call `requireAdmin()` too.

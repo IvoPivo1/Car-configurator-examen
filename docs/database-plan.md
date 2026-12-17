@@ -198,7 +198,7 @@ Better Auth owns this collection. The app adds one field through `user.additiona
 role: { type: "string", defaultValue: "user", input: false }  // "user" | "admin"
 ```
 
-`input: false` means the field cannot be set from the register form, so nobody can sign themselves up as admin. Admins are set by hand in the database or by the seed script (#60). The config is in `src/lib/auth/auth.ts`.
+`input: false` means the field cannot be set from the register form, so nobody can sign themselves up as admin. Admins are made with `npm run admin:create` (see CONTRIBUTING.md). The config is in `src/lib/auth/options.ts`.
 
 ## Validation in code
 
