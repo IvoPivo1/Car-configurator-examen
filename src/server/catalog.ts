@@ -123,12 +123,19 @@ export async function getModelWithOptions(
     { brandId: brand._id, slug: modelSlug, published: true },
     { projection: modelFields },
   );
-  return model ? toCatalogModel(model) : null;
+  if (!model) return null;
+
+  const catalogModel = toCatalogModel(model);
+  // A category the admin has just added has no options yet. Customers skip it.
+  return {
+    ...catalogModel,
+    optionCategories: catalogModel.optionCategories.filter((c) => c.options.length > 0),
+  };
 }
 
 /*
- * Admin panel. These include hidden brands and cars, so the pages that use them must
- * check the admin role (#60) before the admin panel goes live.
+ * Admin panel. These include hidden brands and cars, so only pages that call
+ * `requireAdmin()` may use them.
  */
 
 /** Every brand with its cars, including hidden ones. */
