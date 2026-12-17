@@ -2,16 +2,15 @@ import "server-only";
 
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 
 import { getSharedDb, getSharedMongoClient } from "@/lib/db/client";
 
 import { readAuthEnv } from "./env";
+import { PASSWORD_LENGTH, signUpSchema } from "./schemas";
 
 const DAY = 60 * 60 * 24;
-
-/** Rules for passwords, shared with the register form (#38). */
-export const PASSWORD_LENGTH = { min: 10, max: 128 } as const;
 
 function createAuth() {
   const { secret, baseURL } = readAuthEnv();
@@ -35,6 +34,20 @@ function createAuth() {
         // so nobody can make themselves an admin (#60).
         role: { type: "string", required: false, defaultValue: "user", input: false },
       },
+    },
+
+    hooks: {
+      // The register form checks these rules in the browser. They are checked again
+      // here, because anyone can call /api/auth/sign-up/email without the form.
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-up/email") return;
+        const result = signUpSchema.safeParse(ctx.body);
+        if (!result.success) {
+          throw new APIError("BAD_REQUEST", { message: result.error.issues[0].message });
+        }
+        // Store the trimmed name and email.
+        return { context: { body: { ...ctx.body, ...result.data } } };
+      }),
     },
 
     session: {
