@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AccountNav, navLinkStyles } from "./account-nav";
 import { Logo } from "./logo";
 
 const links = [
@@ -15,15 +16,13 @@ export function SiteHeader() {
         <nav aria-label="Main">
           <ul className="flex items-center gap-1 sm:gap-2">
             {links.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="rounded-full px-2 py-2 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-foreground sm:px-3"
-                >
+              <li key={link.href} className={link.href === "/#how-it-works" ? "max-sm:hidden" : ""}>
+                <Link href={link.href} className={navLinkStyles}>
                   {link.label}
                 </Link>
               </li>
             ))}
+            <AccountNav />
             <li className="hidden sm:block">
               <span className="ml-1 rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted">
                 Beta
