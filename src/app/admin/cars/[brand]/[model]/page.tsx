@@ -5,6 +5,7 @@ import { CarHeader } from "@/features/admin/car-header";
 import { CategoryDialog } from "@/features/admin/category-dialog";
 import { CategorySection } from "@/features/admin/category-section";
 import { getAdminCar } from "@/server/catalog";
+import { requireAdmin } from "@/server/session";
 
 export const instant = false;
 
@@ -12,12 +13,14 @@ type Props = PageProps<"/admin/cars/[brand]/[model]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { brand, model } = await params;
+  await requireAdmin(`/admin/cars/${brand}/${model}`);
   const data = await getAdminCar(brand, model);
   return data ? { title: `${data.brand.name} ${data.car.name} options` } : {};
 }
 
 export default async function EditOptionsPage({ params }: Props) {
   const { brand: brandSlug, model } = await params;
+  await requireAdmin(`/admin/cars/${brandSlug}/${model}`);
   const data = await getAdminCar(brandSlug, model);
   if (!data) notFound();
   const { brand, car } = data;

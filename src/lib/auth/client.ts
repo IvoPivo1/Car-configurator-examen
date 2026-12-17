@@ -1,4 +1,7 @@
+import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
+
+import type { Auth } from "./auth";
 
 /**
  * Better Auth in the browser. The forms call /api/auth through it, not through a
@@ -6,7 +9,10 @@ import { createAuthClient } from "better-auth/react";
  * requests that arrive over HTTP. Logging in or out through it also updates
  * `useSession()`, so the header changes straight away.
  */
-export const authClient = createAuthClient();
+export const authClient = createAuthClient({
+  // Lets the browser know about the extra `role` field on users.
+  plugins: [inferAdditionalFields<Auth>()],
+});
 
 type AuthError = { status: number; code?: string; message?: string };
 

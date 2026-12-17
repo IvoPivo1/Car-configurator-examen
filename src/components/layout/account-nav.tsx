@@ -4,12 +4,13 @@ import Link from "next/link";
 
 import { LogoutButton } from "@/features/auth/logout-button";
 import { authClient } from "@/lib/auth/client";
+import { isAdmin } from "@/lib/auth/roles";
 
 export const navLinkStyles =
   "rounded-full px-2 py-2 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-foreground sm:px-3";
 
 /**
- * "Log in", or "Account" and "Log out" for a logged-in user.
+ * "Log in", or "Account" and "Log out" for a logged-in user, plus "Admin" for admins.
  *
  * The login state is read in the browser. The header is on every page, and the
  * catalogue pages must stay fully static (`ensureStatic`), so the server never
@@ -33,6 +34,13 @@ export function AccountNav() {
 
   return (
     <>
+      {isAdmin(session.user) && (
+        <li>
+          <Link href="/admin" className={navLinkStyles}>
+            Admin
+          </Link>
+        </li>
+      )}
       <li>
         <Link href="/account" className={navLinkStyles}>
           Account

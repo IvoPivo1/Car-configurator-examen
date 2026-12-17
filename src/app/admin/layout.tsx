@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { requireAdmin } from "@/server/session";
+
+// Checks the admin role on every visit.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Admin · ConfigAuto" },
   robots: { index: false, follow: false },
@@ -12,10 +17,13 @@ const links = [
 ];
 
 /**
- * Frame around the admin pages. There is no login yet, and nothing can be saved.
- * The admin role check (#60) has to be in place before saving is connected.
+ * Frame around the admin pages. Only admins see it: others are sent to the login
+ * page or get the 403 page. Each admin page also checks the role itself, because a
+ * layout does not run again when the user moves between pages.
  */
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  await requireAdmin();
+
   return (
     <>
       <div className="bg-stage">
