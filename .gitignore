@@ -41,3 +41,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 node_modules
+
+# 3D model source files (CGTrader licence: renders may be published, the model may not)
+*.blend
+*.blend1
+*.fbx
+/textures/
+/render/

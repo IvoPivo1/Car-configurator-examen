@@ -134,7 +134,18 @@ The brands, models and options live in `scripts/seed/data/<brand>.json`, one fil
 
 - `npm run seed -- --check` validates the files with the Zod schemas and checks that every image path exists in `public/`. It does not need a database, and the same checks run in `npm test`.
 - `npm run seed` does the same checks, then creates the indexes and upserts everything. It is safe to run again: brands are matched by slug, models by brand and slug, and existing categories and options keep their ids (matched by name), so saved configurations keep working.
-- The car pictures in `public/cars/` are simple SVG placeholders until the real images are added (#16).
+- The Nordvik Fjord pictures are renders of a 3D model; see [Car renders](#car-renders). The other cars still have simple SVG placeholders.
+
+### Car renders
+
+The Fjord pictures in `public/cars/nordvik/fjord/` are made in Blender with `scripts/render/render-fjord.py`. The 3D model (a Volvo S90 from CGTrader) is not in the repository: its licence lets us publish renders, but not the model itself. `.gitignore` keeps `*.blend`, `*.fbx` and `textures/` out of git.
+
+1. Put `Volvo S90.blend` and its `textures/` folder in the project root, and install Blender 5.
+2. Test renders (small, into `render/`): `blender -b "Volvo S90.blend" --python scripts/render/render-fjord.py -- --preview`
+3. Final renders (1600×640 WebP, into `public/`): the same command without `--preview`. Add `--only interior,interior-ivory` to render only some pictures.
+
+Every picture uses the same camera, so the layers line up. The base pictures (`exterior.webp`, `interior.webp`) show the default car; the paint layers show the whole car; the wheel and seat layers show only those parts, with the rest cut out. The real car's logos and badges are hidden, so it reads as a Nordvik.
+
 - The pages read the cars from the database, so `npm run build` needs a database that has been seeded. CI starts its own empty MongoDB and runs `npm run seed` before the build.
 
 In app code, always use `getDb()` from `src/lib/db/client.ts`. That module is marked `server-only`, so importing it from a Client Component fails the build. It reuses one connection across requests and across hot reloads in development.

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    // 90 for the car pictures in the configurator, where soft edges show; 75 elsewhere.
+    qualities: [75, 90],
     // Pictures uploaded in the admin panel (Vercel Blob).
     remotePatterns: [
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com", port: "", search: "" },

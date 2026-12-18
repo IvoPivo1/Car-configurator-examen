@@ -15,14 +15,24 @@ const views: { value: CarView; label: string; alt: string }[] = [
   { value: "interior", label: "Interior", alt: "inside" },
 ];
 
-// Every picture of a car has the same size, so the layers line up.
-const WIDTH = 600;
-const HEIGHT = 240;
-const SIZES = "(min-width: 1024px) 640px, 100vw";
+// Every picture of a car has the same size (the renders are 1600 × 640), so the layers line up.
+const WIDTH = 1600;
+const HEIGHT = 640;
+// 640px is the picture column on large screens; below that it is at most max-w-2xl (672px).
+const SIZES = "(min-width: 1024px) 640px, (min-width: 720px) 672px, 100vw";
+// Higher than the default 75: the renders are already compressed, and car edges go soft.
+const QUALITY = 90;
 
 /** Starts loading an option's picture before it is chosen, so it shows at once. */
 export function preloadLayer(src: string) {
-  const { props } = getImageProps({ src, alt: "", width: WIDTH, height: HEIGHT, sizes: SIZES });
+  const { props } = getImageProps({
+    src,
+    alt: "",
+    width: WIDTH,
+    height: HEIGHT,
+    sizes: SIZES,
+    quality: QUALITY,
+  });
   preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes });
 }
 
@@ -53,11 +63,12 @@ export function CarPreview({
   const viewAlt = views.find((v) => v.value === view)?.alt;
 
   return (
-    <div className="rounded-3xl bg-brand-accent p-3 md:p-6">
+    // No panel behind the car: the renders have see-through backgrounds and sit on the page.
+    <div>
       <div
         role="group"
         aria-label="Car view"
-        className="mx-auto flex w-fit rounded-full bg-background p-1"
+        className="mx-auto flex w-fit rounded-full bg-stage p-1"
       >
         {views.map(({ value, label }) => (
           <button
@@ -71,7 +82,7 @@ export function CarPreview({
           </button>
         ))}
       </div>
-      <div className="relative mx-auto mt-3 w-full max-w-md overflow-hidden rounded-xl md:mt-6 lg:my-10 lg:max-w-none">
+      <div className="relative mx-auto mt-3 w-full max-w-2xl overflow-hidden rounded-xl md:mt-4 lg:max-w-none">
         <Image
           // A new element per view, so the old picture never shows with the new description.
           key={view}
@@ -81,6 +92,7 @@ export function CarPreview({
           height={HEIGHT}
           preload={view === "exterior"}
           sizes={SIZES}
+          quality={QUALITY}
           className="h-auto w-full"
         />
         {layers.map((src) => (
@@ -91,6 +103,7 @@ export function CarPreview({
             width={WIDTH}
             height={HEIGHT}
             sizes={SIZES}
+            quality={QUALITY}
             loading="eager"
             onError={() => setFailed((list) => [...list, src])}
             className="absolute inset-0 h-full w-full motion-safe:animate-[fade-in_200ms_ease-out]"

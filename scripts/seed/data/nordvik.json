@@ -32,11 +32,11 @@
       },
       "images": {
         "main": {
-          "src": "/cars/nordvik/fjord/exterior.svg",
-          "alt": "Nordvik Fjord in Arctic White, side view"
+          "src": "/cars/nordvik/fjord/exterior.webp",
+          "alt": "Nordvik Fjord in Arctic White, seen from the front left"
         },
-        "exterior": "/cars/nordvik/fjord/exterior.svg",
-        "interior": "/cars/nordvik/fjord/interior.svg"
+        "exterior": "/cars/nordvik/fjord/exterior.webp",
+        "interior": "/cars/nordvik/fjord/interior.webp"
       },
       "published": true,
       "optionCategories": [
@@ -54,7 +54,7 @@
               "order": 1,
               "colour": "#EDEDE8",
               "isDefault": true,
-              "layer": "/cars/nordvik/fjord/layers/colour-arctic-white.svg"
+              "layer": "/cars/nordvik/fjord/layers/colour-arctic-white.webp"
             },
             {
               "name": "Graphite Grey",
@@ -62,7 +62,7 @@
               "price": 9500,
               "order": 2,
               "colour": "#4A4F55",
-              "layer": "/cars/nordvik/fjord/layers/colour-graphite-grey.svg"
+              "layer": "/cars/nordvik/fjord/layers/colour-graphite-grey.webp"
             },
             {
               "name": "Fjord Green",
@@ -70,7 +70,7 @@
               "price": 12000,
               "order": 3,
               "colour": "#2F5D50",
-              "layer": "/cars/nordvik/fjord/layers/colour-fjord-green.svg"
+              "layer": "/cars/nordvik/fjord/layers/colour-fjord-green.webp"
             },
             {
               "name": "Midnight Blue",
@@ -78,7 +78,7 @@
               "price": 9500,
               "order": 4,
               "colour": "#1C2A4A",
-              "layer": "/cars/nordvik/fjord/layers/colour-midnight-blue.svg"
+              "layer": "/cars/nordvik/fjord/layers/colour-midnight-blue.webp"
             },
             {
               "name": "Desert Sand",
@@ -86,7 +86,7 @@
               "price": 15000,
               "order": 5,
               "colour": "#CDBB97",
-              "layer": "/cars/nordvik/fjord/layers/colour-desert-sand.svg"
+              "layer": "/cars/nordvik/fjord/layers/colour-desert-sand.webp"
             }
           ]
         },
@@ -98,26 +98,29 @@
           "view": "exterior",
           "options": [
             {
-              "name": "19\" Aero",
-              "detail": "Silver",
+              "name": "Silver",
+              "detail": "19-inch alloy",
               "price": 0,
               "order": 1,
+              "colour": "#C9CCCF",
               "isDefault": true,
-              "layer": "/cars/nordvik/fjord/layers/wheels-19-aero.svg"
+              "layer": "/cars/nordvik/fjord/layers/wheels-silver.webp"
             },
             {
-              "name": "20\" Sport",
-              "detail": "Grey",
+              "name": "Graphite",
+              "detail": "19-inch alloy, dark grey",
               "price": 9000,
               "order": 2,
-              "layer": "/cars/nordvik/fjord/layers/wheels-20-sport.svg"
+              "colour": "#3E4245",
+              "layer": "/cars/nordvik/fjord/layers/wheels-graphite.webp"
             },
             {
-              "name": "21\" Sport",
-              "detail": "Black",
-              "price": 18000,
+              "name": "Gloss black",
+              "detail": "19-inch alloy, black",
+              "price": 12000,
               "order": 3,
-              "layer": "/cars/nordvik/fjord/layers/wheels-21-sport.svg"
+              "colour": "#111214",
+              "layer": "/cars/nordvik/fjord/layers/wheels-gloss-black.webp"
             }
           ]
         },
@@ -129,21 +132,29 @@
           "view": "interior",
           "options": [
             {
-              "name": "Charcoal wool",
-              "detail": "Recycled wool, dark",
+              "name": "Charcoal leather",
+              "detail": "Nappa leather, black",
               "price": 0,
               "order": 1,
-              "colour": "#3B3D40",
+              "colour": "#262626",
               "isDefault": true,
-              "layer": "/cars/nordvik/fjord/layers/interior-charcoal-wool.svg"
+              "layer": "/cars/nordvik/fjord/layers/interior-charcoal.webp"
             },
             {
-              "name": "Light ash wool",
-              "detail": "Recycled wool, light",
-              "price": 6000,
+              "name": "Caramel leather",
+              "detail": "Nappa leather, light brown",
+              "price": 7000,
               "order": 2,
-              "colour": "#D9D4CA",
-              "layer": "/cars/nordvik/fjord/layers/interior-light-ash-wool.svg"
+              "colour": "#D2AF90",
+              "layer": "/cars/nordvik/fjord/layers/interior-caramel.webp"
+            },
+            {
+              "name": "Ivory leather",
+              "detail": "Nappa leather, off-white",
+              "price": 7000,
+              "order": 3,
+              "colour": "#E3DCD5",
+              "layer": "/cars/nordvik/fjord/layers/interior-ivory.webp"
             }
           ]
         },
