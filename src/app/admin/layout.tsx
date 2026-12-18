@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 
+import { PageLoading } from "@/components/page-loading";
 import { requireAdmin } from "@/server/session";
 
 // Checks the admin role on every visit.
@@ -17,13 +19,12 @@ const links = [
 ];
 
 /**
- * Frame around the admin pages. Only admins see it: others are sent to the login
- * page or get the 403 page. Each admin page also checks the role itself, because a
- * layout does not run again when the user moves between pages.
+ * Frame around the admin pages. The frame shows at once; the pages inside only
+ * render once the role check has passed. Others are sent to the login page or get
+ * the 403 page. Each admin page also checks the role itself, because a layout does
+ * not run again when the user moves between pages.
  */
-export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  await requireAdmin();
-
+export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
       <div className="bg-stage">
@@ -45,7 +46,17 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           </nav>
         </div>
       </div>
-      <div className="mx-auto w-full max-w-6xl px-6 py-10 md:py-14">{children}</div>
+      <div className="mx-auto w-full max-w-6xl px-6 py-10 md:py-14">
+        <Suspense fallback={<PageLoading label="Loading the admin panel" padded={false} />}>
+          <AdminOnly>{children}</AdminOnly>
+        </Suspense>
+      </div>
     </>
   );
+}
+
+/** Renders the admin pages only for admins. */
+async function AdminOnly({ children }: { children: ReactNode }) {
+  await requireAdmin();
+  return children;
 }
