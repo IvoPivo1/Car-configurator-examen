@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import type { z } from "zod";
 
-import { fieldErrors, type FieldErrors } from "@/lib/auth/schemas";
+import { fieldErrors, type FieldErrors } from "@/lib/validation/field-errors";
 
 import type { SummaryItem } from "./error-summary";
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { fieldErrors, loginSchema, PASSWORD_LENGTH, registerSchema, signUpSchema } from "./schemas";
+import { fieldErrors } from "@/lib/validation/field-errors";
+
+import { loginSchema, PASSWORD_LENGTH, registerSchema, signUpSchema } from "./schemas";
 
 const valid = {
   name: "Kari Nordmann",

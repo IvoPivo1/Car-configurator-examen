@@ -1,18 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { NotSavedMessage } from "./draft-form";
+import type { ActionState } from "./actions";
 
 // Defined outside the component, so it runs once and not on every render.
 const focusOnMount = (button: HTMLButtonElement | null) => button?.focus();
 
 /** Delete button that asks once more before deleting. */
-export function DeleteSection({ label, warning }: { label: string; warning: string }) {
+export function DeleteSection({
+  label,
+  warning,
+  onDelete,
+  onDeleted,
+}: {
+  label: string;
+  warning: string;
+  /** Deletes on the server. */
+  onDelete: () => Promise<ActionState>;
+  onDeleted: () => void;
+}) {
   const [confirming, setConfirming] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
+  const [message, setMessage] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  function remove() {
+    if (pending) return;
+    startTransition(async () => {
+      const result = await onDelete();
+      if (result.status === "saved") onDeleted();
+      else setMessage(result.message);
+    });
+  }
 
   return (
     <div className="mt-8 border-t border-line pt-6">
@@ -26,13 +47,13 @@ export function DeleteSection({ label, warning }: { label: string; warning: stri
               ref={focusOnMount}
               onClick={() => {
                 setConfirming(false);
-                setConfirmed(false);
+                setMessage(undefined);
               }}
             >
               Keep it
             </Button>
-            <Button variant="danger" onClick={() => setConfirmed(true)}>
-              {label}
+            <Button variant="danger" aria-disabled={pending} onClick={remove}>
+              {pending ? "Deleting…" : label}
             </Button>
           </div>
         </div>
@@ -41,7 +62,9 @@ export function DeleteSection({ label, warning }: { label: string; warning: stri
           {label}
         </Button>
       )}
-      <NotSavedMessage show={confirmed} />
+      <p role="alert" className="mt-4 text-sm font-medium text-error empty:hidden">
+        {message}
+      </p>
     </div>
   );
 }
