@@ -119,7 +119,7 @@ Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` 
 
 ## Database (MongoDB Atlas)
 
-1. Create a free **M0** cluster in an EU region (for example Frankfurt `eu-central-1`, close to Vercel's `fra1`).
+1. Create a free **M0** cluster in an EU region (for example Frankfurt `eu-central-1`, close to Vercel's `fra1`). `vercel.json` makes the server code run in `fra1`. Without it, Vercel uses Washington, and every database query crosses the Atlantic twice.
 2. **Database Access:** add a user with the built-in role **readWrite** on the `configauto` database only. Use a long generated password.
 3. **Network Access:** add your own IP for local development. For Vercel, use the Vercel–MongoDB Atlas integration, or allow `0.0.0.0/0` together with the strong password.
 4. **Connect → Drivers:** copy the connection string into `MONGODB_URI` in `.env.local` and set `MONGODB_DB=configauto`.
