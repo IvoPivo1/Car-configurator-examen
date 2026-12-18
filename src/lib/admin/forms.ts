@@ -52,7 +52,7 @@ export const optionFormSchema = z.object({
   position,
 });
 
-/** The form fields as a plain object. File inputs are left out until uploads exist (#64). */
+/** The text fields as a plain object. Files are left out: the actions check those themselves. */
 export function formValues(formData: FormData): Record<string, string> {
   const values: Record<string, string> = {};
   for (const [key, value] of formData) {

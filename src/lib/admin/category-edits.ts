@@ -17,6 +17,8 @@ export type CategoryFields = Pick<OptionCategory, "name" | "selection" | "requir
 export type OptionFields = Pick<Option, "name" | "detail" | "price" | "colour" | "isDefault"> & {
   /** Place in the list, starting at 1. */
   position: number;
+  /** Address of a newly uploaded picture. Left out, the current picture is kept. */
+  layer?: string;
 };
 
 /** What went wrong, and which form field it belongs to (if any). */
@@ -126,7 +128,7 @@ export function saveOption(
   if (single && fields.isDefault) others = others.map((o) => ({ ...o, isDefault: false }));
 
   const option: Option = {
-    // Pictures are kept as they are; uploading them comes with #64.
+    // Keeps the pictures that this form doesn't change.
     ...existing,
     _id: existing?._id ?? new ObjectId(),
     order: 0,
@@ -138,6 +140,7 @@ export function saveOption(
   // Set the colour, or leave the key out: MongoDB would store `undefined` as null.
   if (fields.colour) option.colour = fields.colour;
   else delete option.colour;
+  if (fields.layer) option.layer = fields.layer;
 
   const updated = withValidDefaults({
     ...category,
