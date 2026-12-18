@@ -116,7 +116,8 @@ function OptionForm({
               name="layer"
               currentSrc={option?.layer}
               transparent
-              hint="Uploading pictures isn't connected yet, so the current picture is kept."
+              hint="Drawn on top of the car picture, so use the same size with a see-through background. Screen readers hear the option name with the car picture, so it needs no description of its own."
+              error={errors.layer}
             />
           )}
           <SelectField label="Position in the list" name="position" defaultValue={position}>

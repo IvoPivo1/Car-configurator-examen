@@ -182,6 +182,21 @@ describe("saveOption", () => {
     expect("colour" in edited).toBe(false);
   });
 
+  it("replaces the picture when a new one was uploaded", () => {
+    const colour = paint();
+    const green = colour.options[1];
+    const uploaded = "https://abc.public.blob.vercel-storage.com/options/green-x1.png";
+    const [category] = categoriesOf(
+      saveOption(
+        [colour],
+        id(colour),
+        { ...newOption, name: "Green", position: 2, layer: uploaded },
+        id(green),
+      ),
+    );
+    expect(category.options[1]).toMatchObject({ name: "Green", layer: uploaded });
+  });
+
   it("rejects a name that is already used in the category", () => {
     const colour = paint();
     expect(saveOption([colour], id(colour), { ...newOption, name: " green " })).toMatchObject({

@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 
 import {
@@ -11,10 +12,12 @@ import {
   type EditResult,
 } from "@/lib/admin/category-edits";
 import { categoryFormSchema, formValues, optionFormSchema } from "@/lib/admin/forms";
+import { unusedUploads } from "@/lib/admin/images";
 import { fieldErrors } from "@/lib/validation/field-errors";
 import { getCollections } from "@/lib/db/client";
 import { optionCategorySchema, slugSchema, type OptionCategory } from "@/lib/validation/catalog";
 import { CATALOG_TAG } from "@/server/catalog";
+import { deleteUploads, readImage, uploadImage } from "@/server/images";
 import { requireAdmin } from "@/server/session";
 
 /*
@@ -42,6 +45,11 @@ const error = (message: string, errors?: Partial<Record<string, string>>): Actio
   at: Date.now(),
 });
 
+const carPath = (ref: CarRef) => `/admin/cars/${ref.brand}/${ref.model}`;
+
+const isCarRef = (ref: CarRef) =>
+  slugSchema.safeParse(ref.brand).success && slugSchema.safeParse(ref.model).success;
+
 const categoriesSchema = z.array(optionCategorySchema);
 
 /** Loads the car, applies `edit` to its categories and saves the result. */
@@ -49,11 +57,8 @@ async function editCategories(
   ref: CarRef,
   edit: (categories: OptionCategory[]) => EditResult,
 ): Promise<ActionState> {
-  await requireAdmin(`/admin/cars/${ref.brand}/${ref.model}`);
-
-  if (!slugSchema.safeParse(ref.brand).success || !slugSchema.safeParse(ref.model).success) {
-    return error("This car doesn't exist.");
-  }
+  await requireAdmin(carPath(ref));
+  if (!isCarRef(ref)) return error("This car doesn't exist.");
 
   const { brands, models } = await getCollections();
   const brand = await brands.findOne({ slug: ref.brand }, { projection: { _id: 1 } });
@@ -85,6 +90,11 @@ async function editCategories(
 
   // Customers and the admin panel see the change straight away.
   updateTag(CATALOG_TAG);
+
+  // Pictures that were replaced or belonged to a deleted option, removed after answering.
+  const unused = unusedUploads(car.optionCategories, checked.data);
+  if (unused.length > 0) after(() => deleteUploads(unused));
+
   return { status: "saved", at: Date.now() };
 }
 
@@ -111,10 +121,46 @@ export async function saveOptionAction(
   formData: FormData,
 ): Promise<ActionState> {
   const fields = optionFormSchema.safeParse(formValues(formData));
-  if (!fields.success) return error("Check the fields below.", fieldErrors(fields.error));
-  return editCategories(ref, (categories) =>
-    saveOption(categories, categoryId, fields.data, optionId),
-  );
+  // Pictures are drawn on top of the car, so they need a see-through background.
+  const picture = await readImage(formData.get("layer"), { transparent: true });
+  if (!fields.success || !picture.ok) {
+    return error("Check the fields below.", {
+      ...(fields.success ? {} : fieldErrors(fields.error)),
+      ...(picture.ok ? {} : { layer: picture.message }),
+    });
+  }
+
+  if (!picture.image) {
+    return editCategories(ref, (categories) =>
+      saveOption(categories, categoryId, fields.data, optionId),
+    );
+  }
+
+  // Only admins may store files, so the role is checked before uploading.
+  await requireAdmin(carPath(ref));
+  if (!isCarRef(ref)) return error("This car doesn't exist.");
+
+  let layer: string;
+  try {
+    layer = await uploadImage(`options/${ref.brand}/${ref.model}`, picture.image);
+  } catch (uploadError) {
+    console.error("Picture upload failed", uploadError);
+    return error("The picture couldn't be uploaded. Try again, or save without a new picture.", {
+      layer: "Upload failed",
+    });
+  }
+
+  let saved = false;
+  try {
+    const result = await editCategories(ref, (categories) =>
+      saveOption(categories, categoryId, { ...fields.data, layer }, optionId),
+    );
+    saved = result.status === "saved";
+    return result;
+  } finally {
+    // Nothing points to the new picture if saving didn't work.
+    if (!saved) await deleteUploads([layer]);
+  }
 }
 
 export async function deleteOptionAction(

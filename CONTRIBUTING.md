@@ -115,6 +115,7 @@ Copy `.env.example` to `.env.local` and fill in the values. Only `.env.example` 
 - `BETTER_AUTH_SECRET` signs the login cookies. Generate a random one with `npx @better-auth/cli secret` (at least 32 characters). Use a different secret for each environment.
 - `BETTER_AUTH_URL` is the address the app runs on, for example `http://localhost:3000`. Login requests from other addresses are refused. Open the app on exactly that address (not `127.0.0.1` or the network address), or login and register fail.
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` are the test admin account. See [Admin account](#admin-account).
+- `BLOB_READ_WRITE_TOKEN` lets the admin panel store pictures in Vercel Blob. See [Picture uploads](#picture-uploads).
 
 ## Database (MongoDB Atlas)
 
@@ -145,3 +146,17 @@ Only users with the `admin` role can open `/admin`. Nobody can get the role by r
 - Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.local`, then run `npm run admin:create`. It creates the account and gives it the admin role. If the email already has an account, it only gives it the role and leaves the password alone, so it is safe to run again.
 - Log in at `/login`. The header then shows an **Admin** link.
 - Every admin page calls `requireAdmin()` from `src/server/session.ts`. Visitors who are not logged in go to the login page; logged-in users without the role get the 403 page (`src/app/forbidden.tsx`). Admin Server Actions must call `requireAdmin()` too.
+
+## Picture uploads
+
+Pictures uploaded in the admin panel are stored in Vercel Blob, because a Vercel server can't keep files of its own.
+
+1. In the Vercel project, open **Storage → Create → Blob** and create a store with **public** access. Connect it to the project; Vercel then adds `BLOB_READ_WRITE_TOKEN` to its environment variables.
+2. For local development, copy the token from the store's settings into `.env.local` (or run `vercel env pull .env.local`).
+
+How it works (`src/lib/admin/images.ts` and `src/server/images.ts`):
+
+- Only WebP, PNG and JPG up to 2 MB are accepted. The type is read from the file's first bytes, so a renamed file is refused. Option pictures are drawn on top of the car, so they must be WebP or PNG (see-through).
+- The admin role is checked before anything is uploaded. If saving fails afterwards, the new file is deleted again.
+- After a save, uploaded pictures that no option uses any more (replaced, or their option or category was deleted) are deleted from Blob. Pictures under `public/` are never deleted.
+- Option pictures need no description of their own: the car picture's alt text already names the chosen options.
