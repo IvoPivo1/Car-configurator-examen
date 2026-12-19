@@ -150,6 +150,29 @@ Every picture uses the same camera, so the layers line up. The base pictures (`e
 
 In app code, always use `getDb()` from `src/lib/db/client.ts`. That module is marked `server-only`, so importing it from a Client Component fails the build. It reuses one connection across requests and across hot reloads in development.
 
+## Saved configurations
+
+Users can only reach their own saved configurations. In app code, use the functions in `src/server/configurations.ts`: `listMine()`, `getMine(id)`, `createMine(input)`, `updateMine(id, input)` and `deleteMine(id)`.
+
+- Each function reads the user from the session itself, so a page or Server Action can never pass in another user's id. Visitors who are not logged in are sent to the login page.
+- Every query filters on `{ _id, userId }`. Someone else's configuration, or an id that is not a MongoDB id, is reported as not found, the same as one that doesn't exist.
+- The browser sends only `name`, `modelId` and `selections` (`src/lib/validation/configuration.ts`). A user id or price in the request is refused. The server works out the price with `calculatePrice` and stores it in `totalPrice`.
+- Options that don't fit the car (unknown, two in a single-choice category, nothing in a required one) are refused with `reason: "invalid-selection"`. Hidden or deleted cars give `reason: "not-found"`.
+
+### Database tests
+
+`src/lib/db/configurations.test.ts` runs against a real MongoDB. It creates a database with a random name, fills it with a test car and drops it at the end. It only runs when `MONGODB_TEST_URI` is set, so `npm test` never touches the Atlas database. CI sets it to its own MongoDB service.
+
+To run it locally, start a throwaway MongoDB and point the tests at it:
+
+```bash
+docker run -d --rm --name configauto-test-db -p 27017:27017 mongo:8
+MONGODB_TEST_URI="mongodb://127.0.0.1:27017" npm test
+docker stop configauto-test-db
+```
+
+Don't use the Atlas connection string here: the database user can't create or drop other databases.
+
 ## Admin account
 
 Only users with the `admin` role can open `/admin`. Nobody can get the role by registering.
