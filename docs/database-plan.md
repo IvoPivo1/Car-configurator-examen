@@ -189,6 +189,8 @@ All prices are whole numbers in NOK (no øre), matching `formatPrice` in `src/li
 - Only ids are stored, not option names or prices, so admin changes show up in saved configurations (#65). The price is always recalculated from the model when a configuration is opened. `totalPrice` is kept so the user can be told if the price changed since they saved.
 - If an option has been deleted since saving, the configurator falls back to the category default and tells the user.
 - Every read, update and delete filters on `userId` from the session, never from the request, so users can only see and change their own configurations (#40, #43–#45).
+- The functions are in `src/lib/db/configurations.ts`; app code uses the wrappers in `src/server/configurations.ts` (`listMine`, `getMine`, `createMine`, `updateMine`, `deleteMine`), which read the user from the session (#41). Another user's configuration is reported as not found, not forbidden.
+- `selections` gets one entry per category the customer sees, in the car's order, so choosing "None" in an optional category is saved too.
 
 ### `user` (Better Auth)
 

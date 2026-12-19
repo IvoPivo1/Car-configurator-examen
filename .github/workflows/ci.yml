@@ -32,6 +32,8 @@ jobs:
       # Test values only. MONGODB_URI points at the database service above.
       MONGODB_URI: mongodb://127.0.0.1:27017
       MONGODB_DB: configauto-ci
+      # The database tests make their own database on this server and drop it afterwards.
+      MONGODB_TEST_URI: mongodb://127.0.0.1:27017
       BETTER_AUTH_SECRET: ci-dummy-secret-not-used-in-production
       BETTER_AUTH_URL: http://localhost:3000
       NEXT_TELEMETRY_DISABLED: "1"

@@ -5,8 +5,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import {
   toAdminCar,
   toCatalogBrand,
-  toCatalogModel,
   toCatalogModelSummary,
+  toCustomerModel,
   type BrandDocument,
   type ModelDocument,
   type ModelSummaryDocument,
@@ -123,14 +123,7 @@ export async function getModelWithOptions(
     { brandId: brand._id, slug: modelSlug, published: true },
     { projection: modelFields },
   );
-  if (!model) return null;
-
-  const catalogModel = toCatalogModel(model);
-  // A category the admin has just added has no options yet. Customers skip it.
-  return {
-    ...catalogModel,
-    optionCategories: catalogModel.optionCategories.filter((c) => c.options.length > 0),
-  };
+  return model ? toCustomerModel(model) : null;
 }
 
 /*
