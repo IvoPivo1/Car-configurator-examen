@@ -1,7 +1,13 @@
 import { ObjectId } from "mongodb";
 import { describe, expect, it } from "vitest";
 
-import { toAdminCar, toCatalogBrand, toCatalogModel, type ModelDocument } from "./catalog-mapping";
+import {
+  toAdminCar,
+  toCatalogBrand,
+  toCatalogModel,
+  toCustomerModel,
+  type ModelDocument,
+} from "./catalog-mapping";
 
 const brandId = new ObjectId();
 const colourId = new ObjectId();
@@ -80,6 +86,25 @@ describe("toCatalogModel", () => {
 
   it("returns plain data that survives a JSON round trip", () => {
     expect(JSON.parse(JSON.stringify(result))).toEqual(result);
+  });
+});
+
+describe("toCustomerModel", () => {
+  it("leaves out categories without options", () => {
+    const extras = {
+      _id: new ObjectId(),
+      name: "Extras",
+      selection: "multiple" as const,
+      required: false,
+      order: 3,
+      view: "none" as const,
+      options: [],
+    };
+    const result = toCustomerModel({
+      ...model,
+      optionCategories: [...model.optionCategories, extras],
+    });
+    expect(result.optionCategories.map((c) => c.name)).toEqual(["Colour", "Wheels"]);
   });
 });
 
