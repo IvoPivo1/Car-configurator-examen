@@ -28,8 +28,16 @@ export function CarHeader({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
         <div>
           <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{carName}</h1>
-          <div className="mt-2">
-            <Visibility visible={visible} />
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Visibility visible={car.published} brandHidden={!brand.published} />
+            {car.published && !brand.published && (
+              <Link
+                href={`/admin/brands/${brand.slug}`}
+                className="text-sm font-medium underline underline-offset-4"
+              >
+                Edit {brand.name}
+              </Link>
+            )}
           </div>
         </div>
         {visible && (
