@@ -126,6 +126,35 @@ export async function getModelWithOptions(
   return model ? toCustomerModel(model) : null;
 }
 
+/** A published car with its brand. */
+export type PublishedCar = { brand: CatalogBrand; model: CatalogModel };
+
+/**
+ * Every published car with its options, for the saved configurations, which only
+ * know the model's id. A car that is hidden or deleted is not in the list.
+ */
+export async function getPublishedCars(): Promise<PublishedCar[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+
+  const { brands, models } = await getCollections();
+  const brandDocs = await brands
+    .find<BrandDocument>({ published: true }, { projection: brandFields })
+    .toArray();
+  const modelDocs = await models
+    .find<ModelDocument>(
+      { brandId: { $in: brandDocs.map((b) => b._id) }, published: true },
+      { projection: modelFields },
+    )
+    .toArray();
+
+  return modelDocs.flatMap((model) => {
+    const brand = brandDocs.find((b) => b._id.equals(model.brandId));
+    return brand ? [{ brand: toCatalogBrand(brand), model: toCustomerModel(model) }] : [];
+  });
+}
+
 /*
  * Admin panel. These include hidden brands and cars, so only pages that call
  * `requireAdmin()` may use them.
