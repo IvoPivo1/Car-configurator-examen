@@ -1,8 +1,25 @@
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // Vercel already sends HSTS. These stop other sites from framing the pages and
+  // browsers from guessing file types.
+  // shortcut: no full Content-Security-Policy yet; add one (with nonces) if the site loads third-party scripts.
+  headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   partialPrefetching: true,
   images: {
     // 90 for the car pictures in the configurator, where soft edges show; 75 elsewhere.
