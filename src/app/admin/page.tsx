@@ -23,7 +23,12 @@ export default async function AdminPage() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-5">
         <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">All cars</h1>
-        <ButtonLink href="/admin/cars/new">Add car</ButtonLink>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/admin/cars/new">Add car</ButtonLink>
+          <ButtonLink href="/admin/brands/new" variant="secondary">
+            Add brand
+          </ButtonLink>
+        </div>
       </div>
 
       {brands.map((brand) => (
@@ -33,9 +38,21 @@ export default async function AdminPage() {
           style={brandStyle(brand.theme)}
           className="mt-12"
         >
-          <h2 id={`brand-${brand.slug}`} className="text-xl font-semibold tracking-[-0.02em]">
-            {brand.name}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id={`brand-${brand.slug}`} className="text-xl font-semibold tracking-[-0.02em]">
+                {brand.name}
+              </h2>
+              <Visibility visible={brand.published} />
+            </div>
+            <ButtonLink
+              href={`/admin/brands/${brand.slug}`}
+              variant="secondary"
+              aria-label={`Edit brand ${brand.name}`}
+            >
+              Edit brand
+            </ButtonLink>
+          </div>
           {brand.cars.length > 0 ? (
             <ul className="mt-4 border-t border-line">
               {brand.cars.map((car) => (

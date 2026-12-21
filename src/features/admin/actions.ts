@@ -1,6 +1,8 @@
-"use server";
+﻿"use server";
 
+import { MongoServerError, ObjectId } from "mongodb";
 import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 
@@ -11,13 +13,26 @@ import {
   saveOption,
   type EditResult,
 } from "@/lib/admin/category-edits";
-import { categoryFormSchema, formValues, optionFormSchema } from "@/lib/admin/forms";
+import {
+  brandFormSchema,
+  carFormSchema,
+  categoryFormSchema,
+  formValues,
+  optionFormSchema,
+} from "@/lib/admin/forms";
 import { unusedUploads } from "@/lib/admin/images";
 import { fieldErrors } from "@/lib/validation/field-errors";
 import { getCollections } from "@/lib/db/client";
-import { optionCategorySchema, slugSchema, type OptionCategory } from "@/lib/validation/catalog";
+import {
+  brandSchema,
+  modelSchema,
+  optionCategorySchema,
+  slugSchema,
+  type Model,
+  type OptionCategory,
+} from "@/lib/validation/catalog";
 import { CATALOG_TAG } from "@/server/catalog";
-import { deleteUploads, readImage, uploadImage } from "@/server/images";
+import { deleteUploads, readImage, uploadImage, type CheckedImage } from "@/server/images";
 import { requireAdmin } from "@/server/session";
 
 /*
@@ -169,4 +184,254 @@ export async function deleteOptionAction(
   optionId: string,
 ): Promise<ActionState> {
   return editCategories(ref, (categories) => deleteOption(categories, categoryId, optionId));
+}
+
+/*
+ * Cars and brands. The pictures are uploaded first, then the document is stored. If
+ * storing fails, the new pictures are deleted again, so nothing points nowhere.
+ */
+
+const checkFields = "Check the fields below.";
+const takenSlug = "Something else already uses this web address. Choose another one.";
+
+const carPictures = ["exterior", "interior", "main"] as const;
+type CarPicture = (typeof carPictures)[number];
+
+/** The pictures chosen in the form, or the error for each one that can't be used. */
+async function readPictures<K extends string>(
+  formData: FormData,
+  names: readonly K[],
+  transparent: boolean,
+): Promise<{ images: Partial<Record<K, CheckedImage>>; errors: Partial<Record<K, string>> }> {
+  const images: Partial<Record<K, CheckedImage>> = {};
+  const errors: Partial<Record<K, string>> = {};
+  for (const name of names) {
+    const picture = await readImage(formData.get(name), { transparent });
+    if (!picture.ok) errors[name] = picture.message;
+    else if (picture.image) images[name] = picture.image;
+  }
+  return { images, errors };
+}
+
+/** Keys with `undefined` would be stored as `null`, which the catalogue rules refuse. */
+const defined = <T extends object>(value: T) =>
+  Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
+
+/** Uploads the pictures and runs `store` with their addresses. Deletes them again if it fails. */
+async function storeWithPictures<K extends string>(
+  folder: string,
+  images: Partial<Record<K, CheckedImage>>,
+  store: (urls: Partial<Record<K, string>>) => Promise<ActionState>,
+): Promise<ActionState> {
+  const urls: Partial<Record<K, string>> = {};
+  let saved = false;
+  try {
+    for (const [name, image] of Object.entries(images) as [K, CheckedImage][]) {
+      urls[name] = await uploadImage(folder, image);
+    }
+  } catch (uploadError) {
+    console.error("Picture upload failed", uploadError);
+    await deleteUploads(Object.values(urls));
+    return error("The pictures couldn't be uploaded. Try again.");
+  }
+  try {
+    const result = await store(urls);
+    saved = result.status === "saved";
+    return result;
+  } catch (storeError) {
+    // Two saves with the same address at the same time: the unique index refuses the second.
+    if (storeError instanceof MongoServerError && storeError.code === 11000) {
+      return error(checkFields, { slug: takenSlug });
+    }
+    throw storeError;
+  } finally {
+    if (!saved) await deleteUploads(Object.values(urls) as string[]);
+  }
+}
+
+const changedConcurrently = () =>
+  error("Someone else changed this at the same time. Reload the page and try again.");
+
+/** Saves a new car (no `ref`) or the details of an existing one. */
+export async function saveCarAction(
+  ref: CarRef | undefined,
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireAdmin(ref ? `${carPath(ref)}/details` : "/admin/cars/new");
+  if (ref && !isCarRef(ref)) return error("This car doesn't exist.");
+
+  const fields = carFormSchema.safeParse(formValues(formData));
+  const pictures = await readPictures(formData, carPictures, false);
+  if (!fields.success || Object.keys(pictures.errors).length > 0) {
+    return error(checkFields, {
+      ...(fields.success ? {} : fieldErrors(fields.error)),
+      ...pictures.errors,
+    });
+  }
+
+  const { brands, models } = await getCollections();
+  let car: Model | null = null;
+  if (ref) {
+    const oldBrand = await brands.findOne({ slug: ref.brand }, { projection: { _id: 1 } });
+    car = oldBrand && (await models.findOne({ brandId: oldBrand._id, slug: ref.model }));
+    if (!car) return error("This car doesn't exist any more.");
+  }
+
+  // A new car needs every picture; an existing one keeps the pictures that aren't replaced.
+  const missing = car ? [] : carPictures.filter((name) => !pictures.images[name]);
+  if (missing.length > 0) {
+    return error(
+      checkFields,
+      Object.fromEntries(missing.map((name) => [name, "Choose a picture"])),
+    );
+  }
+
+  const {
+    brand: brandSlug,
+    slug,
+    mainAlt,
+    range,
+    acceleration,
+    power,
+    seats,
+    ...details
+  } = fields.data;
+  const brand = await brands.findOne({ slug: brandSlug }, { projection: { _id: 1 } });
+  if (!brand) return error(checkFields, { brand: "This brand doesn't exist any more." });
+
+  const taken = await models.findOne(
+    { brandId: brand._id, slug, ...(car && { _id: { $ne: car._id } }) },
+    { projection: { _id: 1 } },
+  );
+  if (taken) return error(checkFields, { slug: takenSlug });
+
+  const result = await storeWithPictures<CarPicture>(
+    `cars/${brandSlug}/${slug}`,
+    pictures.images,
+    async (urls) => {
+      const now = new Date();
+      const checked = modelSchema.safeParse({
+        ...(car ?? { _id: new ObjectId(), optionCategories: [], createdAt: now }),
+        ...details,
+        brandId: brand._id,
+        slug,
+        specs: defined({ bodyType: car?.specs.bodyType, range, acceleration, power, seats }),
+        images: {
+          main: { src: urls.main ?? car?.images.main.src, alt: mainAlt },
+          exterior: urls.exterior ?? car?.images.exterior,
+          interior: urls.interior ?? car?.images.interior,
+        },
+        updatedAt: now,
+      });
+      if (!checked.success) {
+        console.error("Car form broke the catalogue rules", checked.error.issues);
+        return error("This car can't be saved. Reload the page and try again.");
+      }
+
+      if (!car) {
+        await models.insertOne(checked.data);
+      } else {
+        // Only if nobody changed the car (or its options) since it was loaded.
+        const replaced = await models.replaceOne(
+          { _id: car._id, updatedAt: car.updatedAt },
+          checked.data,
+        );
+        if (replaced.matchedCount === 0) return changedConcurrently();
+      }
+
+      updateTag(CATALOG_TAG);
+      if (car) {
+        const replacedPictures = carPictures
+          .filter((name) => urls[name])
+          .map((name) => (name === "main" ? car.images.main.src : car.images[name]));
+        after(() => deleteUploads(replacedPictures));
+      }
+      return { status: "saved", at: Date.now() };
+    },
+  );
+
+  if (result.status !== "saved") return result;
+  const path = `/admin/cars/${brandSlug}/${slug}`;
+  // A new car goes on to its options; a car with a new address to its new page.
+  if (!car) redirect(path);
+  if (ref && path !== carPath(ref)) redirect(`${path}/details`);
+  return result;
+}
+
+/** Saves a new brand (no `slug`) or changes an existing one. */
+export async function saveBrandAction(
+  slug: string | undefined,
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireAdmin(slug ? `/admin/brands/${slug}` : "/admin/brands/new");
+  if (slug !== undefined && !slugSchema.safeParse(slug).success) {
+    return error("This brand doesn't exist.");
+  }
+
+  const fields = brandFormSchema.safeParse(formValues(formData));
+  // The logo sits on the page and the brand bar, so it needs a see-through background.
+  const pictures = await readPictures(formData, ["logo"] as const, true);
+  if (!fields.success || pictures.errors.logo) {
+    return error(checkFields, {
+      ...(fields.success ? {} : fieldErrors(fields.error)),
+      ...pictures.errors,
+    });
+  }
+
+  const { brands } = await getCollections();
+  const brand = slug === undefined ? null : await brands.findOne({ slug });
+  if (slug !== undefined && !brand) return error("This brand doesn't exist any more.");
+  if (!brand && !pictures.images.logo) return error(checkFields, { logo: "Choose a logo" });
+
+  const { name, description, published, ...colours } = fields.data;
+  const taken = await brands.findOne(
+    { slug: fields.data.slug, ...(brand && { _id: { $ne: brand._id } }) },
+    { projection: { _id: 1 } },
+  );
+  if (taken) return error(checkFields, { slug: takenSlug });
+
+  const result = await storeWithPictures(
+    `brands/${fields.data.slug}`,
+    pictures.images,
+    async (urls) => {
+      const now = new Date();
+      const checked = brandSchema.safeParse({
+        ...(brand ?? { _id: new ObjectId(), createdAt: now }),
+        slug: fields.data.slug,
+        name,
+        description,
+        published,
+        logo: { src: urls.logo ?? brand?.logo.src, alt: `${name} logo` },
+        // The page itself stays white with dark text; only the brand colours change.
+        theme: { background: "#FFFFFF", text: "#1A1A1A", ...brand?.theme, ...colours },
+        updatedAt: now,
+      });
+      if (!checked.success) {
+        console.error("Brand form broke the catalogue rules", checked.error.issues);
+        return error("This brand can't be saved. Reload the page and try again.");
+      }
+
+      if (!brand) {
+        await brands.insertOne(checked.data);
+      } else {
+        const replaced = await brands.replaceOne(
+          { _id: brand._id, updatedAt: brand.updatedAt },
+          checked.data,
+        );
+        if (replaced.matchedCount === 0) return changedConcurrently();
+      }
+
+      updateTag(CATALOG_TAG);
+      if (brand && urls.logo) after(() => deleteUploads([brand.logo.src]));
+      return { status: "saved", at: Date.now() };
+    },
+  );
+
+  if (result.status !== "saved") return result;
+  // A new brand shows up in the list of all cars, ready for its first car.
+  if (!brand) redirect("/admin");
+  if (fields.data.slug !== slug) redirect(`/admin/brands/${fields.data.slug}`);
+  return result;
 }

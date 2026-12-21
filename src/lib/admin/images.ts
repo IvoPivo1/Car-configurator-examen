@@ -10,6 +10,14 @@ import type { OptionCategory } from "@/lib/validation/catalog";
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const MAX_IMAGE_LABEL = "2 MB";
 
+/**
+ * All new pictures in one save together. Vercel refuses requests over 4.5 MB, and
+ * next.config.ts allows 4 MB, which leaves room for the text fields.
+ * shortcut: pictures go through the Server Action; upload from the browser to Blob if bigger ones are needed.
+ */
+export const MAX_FORM_PICTURES_BYTES = 3.5 * 1024 * 1024;
+export const MAX_FORM_PICTURES_LABEL = "3.5 MB";
+
 export const imageTypes = {
   webp: { mime: "image/webp", label: "WebP" },
   png: { mime: "image/png", label: "PNG" },

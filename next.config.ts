@@ -16,8 +16,9 @@ const nextConfig: NextConfig = {
     // Enables forbidden() and app/forbidden.tsx for users without the admin role.
     authInterrupts: true,
     serverActions: {
-      // Room for a 2 MB picture (MAX_IMAGE_BYTES) plus the rest of the admin form.
-      bodySizeLimit: "3mb",
+      // Room for the new pictures of one save (MAX_FORM_PICTURES_BYTES) plus the text fields,
+      // and still under Vercel's 4.5 MB request limit.
+      bodySizeLimit: "4mb",
     },
   },
   turbopack: {

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryFormSchema, formValues, optionFormSchema } from "./forms";
+import {
+  brandFormSchema,
+  carFormSchema,
+  categoryFormSchema,
+  formValues,
+  optionFormSchema,
+} from "./forms";
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -61,10 +67,90 @@ describe("optionFormSchema", () => {
     expect(optionFormSchema.safeParse(form({ ...base, colour: "green" })).success).toBe(false);
   });
 
+  it("rejects an empty price instead of reading it as 0", () => {
+    expect(optionFormSchema.safeParse(form({ ...base, price: "" })).success).toBe(false);
+  });
+
   it("ignores file fields", () => {
     const data = new FormData();
     data.append("name", "Blue");
     data.append("layer", new Blob(["x"]), "car.png");
     expect(formValues(data)).toEqual({ name: "Blue" });
+  });
+});
+
+describe("carFormSchema", () => {
+  const base = {
+    name: "Fjord GT",
+    brand: "nordvik",
+    tagline: "",
+    slug: "fjord-gt",
+    basePrice: "549900",
+    range: "",
+    acceleration: " 4.2 s ",
+    power: "",
+    seats: "",
+    mainAlt: "Green Fjord GT from the side",
+  };
+
+  it("turns the text fields into values and leaves out empty specs", () => {
+    expect(carFormSchema.parse(form({ ...base, published: "on" }))).toEqual({
+      name: "Fjord GT",
+      brand: "nordvik",
+      tagline: "",
+      slug: "fjord-gt",
+      basePrice: 549_900,
+      range: undefined,
+      acceleration: "4.2 s",
+      power: undefined,
+      seats: undefined,
+      mainAlt: "Green Fjord GT from the side",
+      published: true,
+    });
+  });
+
+  it.each([
+    ["slug", "Fjord GT"],
+    ["slug", ""],
+    ["basePrice", ""],
+    ["seats", "12"],
+    ["mainAlt", " "],
+  ])("rejects %s %j", (field, value) => {
+    const result = carFormSchema.safeParse(form({ ...base, [field]: value }));
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
+  });
+});
+
+describe("brandFormSchema", () => {
+  const base = {
+    name: "Nordvik",
+    slug: "nordvik",
+    description: "",
+    primary: "#2f5d50",
+    onPrimary: "#FFFFFF",
+    accent: "#E8E2D6",
+    onAccent: "#1A1A1A",
+  };
+
+  it("accepts colours with enough contrast, in capitals", () => {
+    const brand = brandFormSchema.parse(form(base));
+    expect(brand.primary).toBe("#2F5D50");
+    expect(brand.published).toBe(false);
+  });
+
+  it.each([
+    ["onPrimary", { onPrimary: "#6A8A80" }],
+    ["onAccent", { onAccent: "#FFFFFF" }],
+    // Light buttons disappear on the white page, even with dark text on them.
+    ["primary", { primary: "#E8E2D6", onPrimary: "#1A1A1A" }],
+  ])("reports too little contrast on %s", (field, colours) => {
+    const result = brandFormSchema.safeParse(form({ ...base, ...colours }));
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
+    expect(result.error?.issues[0].message).toMatch(/contrast .*needs at least/);
+  });
+
+  it("reports a colour that isn't a hex code once, without a contrast error", () => {
+    const result = brandFormSchema.safeParse(form({ ...base, primary: "green" }));
+    expect(result.error?.issues).toHaveLength(1);
   });
 });
