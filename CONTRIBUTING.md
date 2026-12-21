@@ -181,6 +181,16 @@ Only users with the `admin` role can open `/admin`. Nobody can get the role by r
 - Log in at `/login`. The header then shows an **Admin** link.
 - Every admin page calls `requireAdmin()` from `src/server/session.ts`. Visitors who are not logged in go to the login page; logged-in users without the role get the 403 page (`src/app/forbidden.tsx`). Admin Server Actions must call `requireAdmin()` too.
 
+### Cars and brands
+
+The admin adds and changes brands (`/admin/brands/new`, `/admin/brands/[brand]`) and cars (`/admin/cars/new`, a car's **Car details**) in the panel; the seed script is only needed for the first data. The Server Actions are `saveBrandAction` and `saveCarAction` in `src/features/admin/actions.ts`, and the form rules are in `src/lib/admin/forms.ts`.
+
+- A new car needs all three pictures and starts hidden with no options; after saving, the admin goes on to its options. Changing a car keeps its options and the pictures that aren't replaced.
+- The web address must be unique (per brand for cars). Saved configurations point to the car's id, so changing the address doesn't break them.
+- Brand colours are checked when saving: text on buttons and on the picture background needs 4.5:1, and the button colour needs 3:1 against the white page.
+- A save is refused if someone else changed the car or brand since the page was loaded, the same as for options.
+- Customers see every change straight away (`updateTag(CATALOG_TAG)`).
+
 ## Picture uploads
 
 Pictures uploaded in the admin panel are stored in Vercel Blob, because a Vercel server can't keep files of its own.
@@ -190,7 +200,8 @@ Pictures uploaded in the admin panel are stored in Vercel Blob, because a Vercel
 
 How it works (`src/lib/admin/images.ts` and `src/server/images.ts`):
 
-- Only WebP, PNG and JPG up to 2 MB are accepted. The type is read from the file's first bytes, so a renamed file is refused. Option pictures are drawn on top of the car, so they must be WebP or PNG (see-through).
+- Only WebP, PNG and JPG up to 2 MB are accepted. The type is read from the file's first bytes, so a renamed file is refused. Option pictures are drawn on top of the car, and logos sit on the page, so they must be WebP or PNG (see-through).
+- The new pictures of one save may be at most 3.5 MB together, because Vercel refuses requests over 4.5 MB. The form says so before sending.
 - The admin role is checked before anything is uploaded. If saving fails afterwards, the new file is deleted again.
 - After a save, uploaded pictures that no option uses any more (replaced, or their option or category was deleted) are deleted from Blob. Pictures under `public/` are never deleted.
 - Option pictures need no description of their own: the car picture's alt text already names the chosen options.
