@@ -93,7 +93,7 @@ function CarRow({ brand, car }: { brand: AdminBrand; car: AdminCar }) {
         <p>
           {car.optionCategories.length} categories, {options} options
         </p>
-        <Visibility visible={brand.published && car.published} />
+        <Visibility visible={car.published} brandHidden={!brand.published} />
       </div>
       <ButtonLink
         href={`/admin/cars/${brand.slug}/${car.slug}`}

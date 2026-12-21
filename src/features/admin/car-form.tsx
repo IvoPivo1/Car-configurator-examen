@@ -159,7 +159,7 @@ export function CarForm({
               label="Show this car to customers"
               name="published"
               defaultChecked={car?.published}
-              hint="Leave this off until the options are ready."
+              hint="Leave this off until the options are ready. Customers only see it when its brand is shown too."
             />
           </Group>
         </div>
