@@ -76,14 +76,25 @@ export function TextField({
   );
 }
 
-export function SelectField({ label, ...props }: { label: string } & ComponentProps<"select">) {
+export function SelectField({
+  label,
+  error,
+  ...props
+}: { label: string } & FieldError & ComponentProps<"select">) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
       </label>
-      <select id={id} className={control} {...props} />
+      <select
+        id={id}
+        aria-describedby={describedBy(id, undefined, error)}
+        aria-invalid={error ? true : undefined}
+        className={controlStyles(error)}
+        {...props}
+      />
+      <FieldMessages id={id} error={error} />
     </div>
   );
 }

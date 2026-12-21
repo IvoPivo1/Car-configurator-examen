@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 const links = [
   { href: "/admin", label: "All cars" },
   { href: "/admin/cars/new", label: "Add car" },
+  { href: "/admin/brands/new", label: "Add brand" },
 ];
 
 /**
