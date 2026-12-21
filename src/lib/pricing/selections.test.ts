@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSelections, resolveSelections, selectOption, toggleOption } from "./selections";
+import {
+  defaultSelections,
+  hasLostChoices,
+  resolveSelections,
+  selectOption,
+  toggleOption,
+} from "./selections";
 import { testModel } from "./test-model";
 
 const [colour, wheels, extras] = testModel.optionCategories;
@@ -37,6 +43,24 @@ describe("resolveSelections", () => {
 
   it("keeps only one option in a single-choice category", () => {
     expect(resolveSelections(testModel, { colour: ["grey", "white"] }).colour).toEqual(["grey"]);
+  });
+});
+
+describe("hasLostChoices", () => {
+  it("is false when every saved choice still exists", () => {
+    expect(hasLostChoices(testModel, { colour: ["grey"], wheels: [], extras: ["tow"] })).toBe(
+      false,
+    );
+  });
+
+  it("is false for a category added after saving", () => {
+    expect(hasLostChoices(testModel, { colour: ["grey"] })).toBe(false);
+  });
+
+  it("is true when an option or a whole category is gone", () => {
+    expect(hasLostChoices(testModel, { colour: ["gone"] })).toBe(true);
+    expect(hasLostChoices(testModel, { extras: ["tow", "gone"] })).toBe(true);
+    expect(hasLostChoices(testModel, { seats: ["leather"] })).toBe(true);
   });
 });
 
