@@ -61,6 +61,7 @@ describe("toCatalogModel", () => {
   const result = toCatalogModel(model);
 
   it("uses the ObjectIds as string ids", () => {
+    expect(result.id).toBe(model._id.toHexString());
     expect(result.optionCategories.map((c) => c.id)).toEqual([
       colourId.toHexString(),
       wheelsId.toHexString(),

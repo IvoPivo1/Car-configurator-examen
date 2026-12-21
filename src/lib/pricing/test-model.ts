@@ -2,6 +2,7 @@ import type { CatalogModel } from "@/lib/catalog-types";
 
 /** A small model for tests: one required colour, optional wheels and extras. */
 export const testModel: CatalogModel = {
+  id: "test",
   slug: "test",
   name: "Test",
   tagline: "",

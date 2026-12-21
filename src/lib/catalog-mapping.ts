@@ -38,8 +38,8 @@ export function toCatalogBrand({
 }
 
 export function toCatalogModelSummary(model: ModelSummaryDocument): CatalogModelSummary {
-  const { slug, name, tagline, basePrice, specs, images } = model;
-  return { slug, name, tagline, basePrice, specs, images };
+  const { _id, slug, name, tagline, basePrice, specs, images } = model;
+  return { id: _id.toHexString(), slug, name, tagline, basePrice, specs, images };
 }
 
 export function toCatalogOption(option: Option): CatalogOption {

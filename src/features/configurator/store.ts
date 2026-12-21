@@ -17,6 +17,8 @@ export type ConfiguratorState = {
   toggle: (categoryId: string, optionId: string) => void;
   /** Goes back to the choices the store started with. */
   reset: () => void;
+  /** Replaces all choices, for example the ones kept while the user logged in. */
+  load: (selections: Selections) => void;
 };
 
 export type ConfiguratorStore = ReturnType<typeof createConfiguratorStore>;
@@ -43,5 +45,6 @@ export function createConfiguratorStore(model: CatalogModel, saved?: Selections)
         return category ? { selections: toggleOption(state.selections, category, optionId) } : {};
       }),
     reset: () => set({ selections: initial }),
+    load: (selections) => set({ selections: resolveSelections(model, selections) }),
   }));
 }

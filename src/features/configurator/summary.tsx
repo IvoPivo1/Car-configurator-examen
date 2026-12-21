@@ -1,19 +1,61 @@
 "use client";
 
-import { useId } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  saveConfigurationAction,
+  updateConfigurationAction,
+} from "@/features/configurations/actions";
+import { authClient } from "@/lib/auth/client";
+import { loginPath } from "@/lib/auth/redirect";
 import { formatPrice } from "@/lib/format-price";
 
+import { keepChoicesForLogin } from "./kept-choices";
 import { optionPrice } from "./option-price";
+import { SaveDialog } from "./save-dialog";
 import { useConfigurator, usePrice } from "./store-context";
 
-/** Everything that has been chosen, with prices. */
-export function Summary({ carName }: { carName: string }) {
+/** A saved configuration that is open for changes. */
+export type OpenConfiguration = { id: string; name: string };
+
+const linkStyles = "font-medium underline underline-offset-4";
+
+/** Everything that has been chosen, with prices, and the button that saves it. */
+export function Summary({
+  carName,
+  saved,
+  saveOpen,
+  onSaveOpenChange,
+}: {
+  carName: string;
+  /** Given when changing a saved configuration: the button then updates it. */
+  saved?: OpenConfiguration;
+  saveOpen: boolean;
+  onSaveOpenChange: (open: boolean) => void;
+}) {
   const noteId = useId();
+  const router = useRouter();
   const categories = useConfigurator((state) => state.model.optionCategories);
+  const modelId = useConfigurator((state) => state.model.id);
+  const selections = useConfigurator((state) => state.selections);
   const reset = useConfigurator((state) => state.reset);
   const { base, lines, total } = usePrice();
+  // Read in the browser, so the configurator page can stay static.
+  const { data: session, isPending } = authClient.useSession();
+  const [savedName, setSavedName] = useState<string>();
+
+  function startSaving() {
+    if (isPending) return;
+    if (!session) {
+      router.push(loginPath(keepChoicesForLogin(selections)));
+      return;
+    }
+    setSavedName(undefined);
+    onSaveOpenChange(true);
+  }
 
   return (
     <>
@@ -39,20 +81,53 @@ export function Summary({ carName }: { carName: string }) {
           <dd>{formatPrice(total)}</dd>
         </div>
       </dl>
-      <button
-        type="button"
-        disabled
-        aria-describedby={noteId}
-        className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-stage px-5 text-sm font-medium text-muted"
+
+      <Button
+        onClick={startSaving}
+        aria-disabled={isPending}
+        aria-describedby={!isPending && !session ? noteId : undefined}
+        className="mt-4 w-full"
       >
-        Save configuration
-      </button>
-      <p id={noteId} className="mt-3 text-sm text-muted">
-        You can save your car when accounts are ready.
-      </p>
-      <Button variant="secondary" onClick={reset} className="mt-6">
-        Start over
+        {saved ? "Update configuration" : "Save configuration"}
       </Button>
+      {!isPending && !session && (
+        <p id={noteId} className="mt-3 text-sm text-muted">
+          You&apos;ll log in first. Your choices are kept.
+        </p>
+      )}
+      {/* Always in the page, so screen readers announce the message when it appears. */}
+      <p role="status" className="mt-3 text-sm empty:hidden">
+        {savedName && (
+          <>
+            {saved ? `Changes to “${savedName}” saved.` : `Saved as “${savedName}”.`}{" "}
+            <Link href="/account/configurations" className={linkStyles}>
+              {saved ? "Back to your configurations" : "See your saved configurations"}
+            </Link>
+          </>
+        )}
+      </p>
+
+      <Button variant="secondary" onClick={reset} className="mt-6">
+        {saved ? "Undo changes" : "Start over"}
+      </Button>
+
+      {saveOpen && session && (
+        <SaveDialog
+          title={saved ? "Update configuration" : "Save configuration"}
+          saveLabel={saved ? "Update" : "Save"}
+          defaultName={saved?.name ?? carName}
+          onSave={(name) =>
+            saved
+              ? updateConfigurationAction(saved.id, { name, selections })
+              : saveConfigurationAction(modelId, { name, selections })
+          }
+          onSaved={({ name }) => {
+            onSaveOpenChange(false);
+            setSavedName(name);
+          }}
+          onClose={() => onSaveOpenChange(false)}
+        />
+      )}
     </>
   );
 }

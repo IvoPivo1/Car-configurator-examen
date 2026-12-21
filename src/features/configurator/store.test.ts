@@ -43,4 +43,10 @@ describe("configurator store", () => {
     store.getState().reset();
     expect(store.getState().selections.colour).toEqual(["white"]);
   });
+
+  it("loads other choices, dropping options the car doesn't have", () => {
+    const store = createConfiguratorStore(testModel);
+    store.getState().load({ colour: ["grey"], wheels: ["gone"], extras: ["tow"] });
+    expect(store.getState().selections).toEqual({ colour: ["grey"], wheels: [], extras: ["tow"] });
+  });
 });
