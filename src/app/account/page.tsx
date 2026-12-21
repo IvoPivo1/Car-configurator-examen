@@ -36,11 +36,14 @@ export default async function AccountPage() {
           Saved configurations
         </h2>
         <p className="mt-2 text-muted">
-          Saving isn&apos;t available yet. Soon the cars you configure will be listed here.
+          The cars you save from the configurator&apos;s summary. Open one to change or delete it.
         </p>
-        <ButtonLink href="/#cars" variant="secondary" className="mt-6">
-          Configure a car
-        </ButtonLink>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <ButtonLink href="/account/configurations">See saved configurations</ButtonLink>
+          <ButtonLink href="/#cars" variant="secondary">
+            Configure a car
+          </ButtonLink>
+        </div>
       </section>
 
       <LogoutButton className={`${buttonStyles.secondary} mt-12`} />

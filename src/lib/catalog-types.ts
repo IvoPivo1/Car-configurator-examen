@@ -14,11 +14,11 @@ export type CatalogCategory = Omit<OptionCategory, "_id" | "options"> & {
   options: CatalogOption[];
 };
 
-/** A model without its options, for lists. */
+/** A model without its options, for lists. `id` is what saved configurations point to. */
 export type CatalogModelSummary = Pick<
   Model,
   "slug" | "name" | "tagline" | "basePrice" | "specs" | "images"
->;
+> & { id: string };
 
 export type CatalogModel = CatalogModelSummary & { optionCategories: CatalogCategory[] };
 

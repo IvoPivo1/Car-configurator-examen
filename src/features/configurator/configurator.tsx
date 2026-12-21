@@ -1,18 +1,19 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { flushSync } from "react-dom";
 
 import type { CatalogModel } from "@/lib/catalog-types";
 import type { Selections } from "@/lib/pricing/selections";
 
 import { CarPreview, type CarView } from "./car-preview";
+import { takeKeptChoices } from "./kept-choices";
 import { MultipleChoice } from "./multiple-choice";
 import { PriceBar } from "./price-bar";
 import { SingleChoice } from "./single-choice";
 import { StepNav } from "./step-nav";
-import { ConfiguratorProvider } from "./store-context";
-import { Summary } from "./summary";
+import { ConfiguratorProvider, useConfigurator } from "./store-context";
+import { Summary, type OpenConfiguration } from "./summary";
 
 const panel = "pt-6";
 const heading =
@@ -20,7 +21,7 @@ const heading =
 
 /**
  * The configurator: one step per option category, then a summary.
- * `saved` opens a saved configuration for editing (#44).
+ * `saved` opens a saved configuration for changes; the summary then updates it.
  */
 export function Configurator({
   brandName,
@@ -29,17 +30,33 @@ export function Configurator({
 }: {
   brandName: string;
   model: CatalogModel;
-  saved?: Selections;
+  saved?: OpenConfiguration & { selections: Selections };
 }) {
   return (
-    // A new store for each car, also when the same page shows another car.
-    <ConfiguratorProvider key={model.slug} model={model} saved={saved}>
-      <Steps brandName={brandName} model={model} />
+    // A new store for each car and each saved configuration, also when the same page shows another.
+    <ConfiguratorProvider
+      key={`${model.id}-${saved?.id ?? "new"}`}
+      model={model}
+      saved={saved?.selections}
+    >
+      <Steps
+        brandName={brandName}
+        model={model}
+        saved={saved && { id: saved.id, name: saved.name }}
+      />
     </ConfiguratorProvider>
   );
 }
 
-function Steps({ brandName, model }: { brandName: string; model: CatalogModel }) {
+function Steps({
+  brandName,
+  model,
+  saved,
+}: {
+  brandName: string;
+  model: CatalogModel;
+  saved?: OpenConfiguration;
+}) {
   const categories = model.optionCategories;
   const summaryStep = categories.length;
 
@@ -50,6 +67,22 @@ function Steps({ brandName, model }: { brandName: string; model: CatalogModel })
   const [view, setView] = useState<CarView>(
     categories[0]?.view === "interior" ? "interior" : "exterior",
   );
+  const [saveOpen, setSaveOpen] = useState(false);
+  const load = useConfigurator((state) => state.load);
+
+  // Back from logging in to save: restore the choices and open the save form.
+  // In the next frame, after the page has shown the same choices as the server's HTML.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const kept = takeKeptChoices();
+      if (!kept) return;
+      load(kept);
+      setStep(summaryStep);
+      setView("exterior");
+      setSaveOpen(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [load, summaryStep]);
 
   const carName = `${brandName} ${model.name}`;
 
@@ -105,7 +138,12 @@ function Steps({ brandName, model }: { brandName: string; model: CatalogModel })
           <h2 id={headingId(summaryStep)} tabIndex={-1} className={heading}>
             Summary
           </h2>
-          <Summary carName={carName} />
+          <Summary
+            carName={carName}
+            saved={saved}
+            saveOpen={saveOpen}
+            onSaveOpenChange={setSaveOpen}
+          />
         </section>
 
         <PriceBar

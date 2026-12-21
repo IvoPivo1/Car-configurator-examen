@@ -159,6 +159,14 @@ Users can only reach their own saved configurations. In app code, use the functi
 - The browser sends only `name`, `modelId` and `selections` (`src/lib/validation/configuration.ts`). A user id or price in the request is refused. The server works out the price with `calculatePrice` and stores it in `totalPrice`.
 - Options that don't fit the car (unknown, two in a single-choice category, nothing in a required one) are refused with `reason: "invalid-selection"`. Hidden or deleted cars give `reason: "not-found"`.
 
+On screen (`src/features/configurations/` and the configurator's summary):
+
+- **Save** on the summary opens a form that asks for a name. The Server Actions in `src/features/configurations/actions.ts` turn the answers above into messages, and also answer with a message when the database is down. After a change they call `revalidatePath("/account", "layout")`, so the account pages show it straight away.
+- Visitors who are not logged in can press Save too. Their choices are kept in `sessionStorage` (`kept-choices.ts`), the login page sends them back with `?save=1`, and the configurator restores the choices and opens the form. The configurator page reads the login state in the browser, so it stays static.
+- `/account/configurations` lists the configurations with a picture of the car in the chosen colour. A configuration whose car was hidden or deleted can only be deleted.
+- `/account/configurations/[id]/edit` opens the configurator with the saved choices, and the summary button updates it. If an option was deleted from the car since, the page says so and the standard choice is shown instead (`hasLostChoices`).
+- Deleting asks once more in a dialog. Afterwards focus moves to the page heading and the deletion is announced.
+
 ### Database tests
 
 `src/lib/db/configurations.test.ts` runs against a real MongoDB. It creates a database with a random name, fills it with a test car and drops it at the end. It only runs when `MONGODB_TEST_URI` is set, so `npm test` never touches the Atlas database. CI sets it to its own MongoDB service.

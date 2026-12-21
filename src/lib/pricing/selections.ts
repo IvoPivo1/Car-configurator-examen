@@ -35,6 +35,17 @@ export function resolveSelections(model: CatalogModel, saved: Selections = {}): 
   );
 }
 
+/**
+ * True if some of the saved choices are gone from the model, so `resolveSelections`
+ * left them out or chose the default instead. Categories added since are not counted.
+ */
+export function hasLostChoices(model: CatalogModel, saved: Selections): boolean {
+  const resolved = resolveSelections(model, saved);
+  return Object.entries(saved).some(([categoryId, ids]) =>
+    ids.some((id) => !resolved[categoryId]?.includes(id)),
+  );
+}
+
 /** Selections after choosing `optionId` in a single-choice category, or `null` for None. */
 export function selectOption(
   selections: Selections,
