@@ -21,6 +21,7 @@ export function ErrorSummary({ items, attempt }: { items: SummaryItem[]; attempt
   return (
     <div
       ref={ref}
+      role="group"
       tabIndex={-1}
       aria-labelledby="error-summary-title"
       // White background: the red text on --error-soft is just under 4.5:1 contrast.
