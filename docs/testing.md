@@ -9,7 +9,7 @@ Tested on a production build (`next build`, `next start`) on a local computer, w
 
 | Test                                                        | How                                                                                                                                | Result                                                           |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Automated tests                                             | Vitest, 163 tests including the database tests                                                                                     | All pass                                                         |
+| Automated tests                                             | Vitest, 165 tests including the database tests                                                                                     | All pass                                                         |
 | Accessibility (WCAG 2.1 A and AA, 2.2 AA and best practice) | axe-core in Chrome on 26 pages and states at 375 and 1440 px: customer, account and admin pages, dialogs, form errors, 403 and 404 | 0 violations                                                     |
 | Keyboard                                                    | Whole customer flow with keys only: skip link, steps, options, save dialog, Escape                                                 | Works. Focus is visible and never hidden behind the sticky parts |
 | Responsive                                                  | The same 26 states at 320, 375, 768, 844 (landscape), 1024, 1440 and 1920 px, also with WCAG text spacing                          | No sideways scrolling                                            |
@@ -20,11 +20,11 @@ axe can't work out the contrast where a sticky part covers the text, so it lists
 
 ### Lighthouse
 
-Performance, accessibility and best practices were 100 on every page below, on both mobile and desktop.
+Performance, accessibility and best practices were 100 on every page below, on both mobile and desktop, except performance on the home page on mobile, which was 99.
 
 | Page                       | SEO | LCP mobile | LCP desktop | Layout shift  |
 | -------------------------- | --- | ---------- | ----------- | ------------- |
-| `/`                        | 100 | 0.9 s      | 0.5 s       | 0.001 or less |
+| `/`                        | 100 | 2.2 s      | 0.3 s       | 0.001 or less |
 | `/nordvik`                 | 100 | 1.4 s      | 0.3 s       | 0.001 or less |
 | `/nordvik/fjord/configure` | 100 | 1.4 s      | 0.3 s       | 0.001 or less |
 | `/login`                   | 63  | 0.8 s      | 0.2 s       | 0.001 or less |

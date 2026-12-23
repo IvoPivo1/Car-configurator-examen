@@ -146,6 +146,12 @@ The Fjord pictures in `public/cars/nordvik/fjord/` are made in Blender with `scr
 
 Every picture uses the same camera, so the layers line up. The base pictures (`exterior.webp`, `interior.webp`) show the default car; the paint layers show the whole car; the wheel and seat layers show only those parts, with the rest cut out. The real car's logos and badges are hidden, so it reads as a Nordvik.
 
+The edges of `exterior.webp` were faded to see-through after rendering, so the shadow does not end in a straight line. Do that again if the picture is rendered again.
+
+The dark banner on the home page (`public/home-banner.webp`) is rendered with `--only home-banner`.
+
+Below it, the home page shows the published car with the most colours that have a picture (`src/lib/showcase-car.ts`). The colour chosen there is kept when the visitor goes on to the configurator.
+
 - The pages read the cars from the database, so `npm run build` needs a database that has been seeded. CI starts its own empty MongoDB and runs `npm run seed` before the build.
 
 In app code, always use `getDb()` from `src/lib/db/client.ts`. That module is marked `server-only`, so importing it from a Client Component fails the build. It reuses one connection across requests and across hot reloads in development.
