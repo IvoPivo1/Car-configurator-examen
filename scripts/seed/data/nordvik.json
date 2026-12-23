@@ -21,10 +21,10 @@
     {
       "slug": "fjord",
       "name": "Fjord",
-      "tagline": "SUV · Electric",
+      "tagline": "Sedan · Electric",
       "basePrice": 389900,
       "specs": {
-        "bodyType": "SUV",
+        "bodyType": "Sedan",
         "range": "520 km",
         "acceleration": "4.9 s",
         "power": "300 kW",

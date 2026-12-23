@@ -112,7 +112,7 @@ Ticked items are done. The others say what is left.
 - [ ] Interactive prototype that closely matches the finished app: made in Figma, final comparison with the app is left
 - [x] State management library: Zustand
 - [ ] WCAG 2.1 A and AA without exceptions: 0 axe violations. WAVE and screen reader test are left.
-- [x] Optimised: Lighthouse performance 100, see [docs/testing.md](docs/testing.md)
+- [x] Optimised: Lighthouse performance 99–100, see [docs/testing.md](docs/testing.md)
 - [x] CRUD with safe handling of user data
 - [x] Secure login that protects the data
 - [x] Fully responsive

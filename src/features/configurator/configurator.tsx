@@ -71,13 +71,14 @@ function Steps({
   const [saveOpen, setSaveOpen] = useState(false);
   const load = useConfigurator((state) => state.load);
 
-  // Back from logging in to save: restore the choices and open the save form.
+  // Restore choices from the home page, or from before logging in to save. Then also open the form.
   // In the next frame, after the page has shown the same choices as the server's HTML.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const kept = takeKeptChoices();
       if (!kept) return;
-      load(kept);
+      load(kept.selections);
+      if (!kept.save) return;
       setStep(summaryStep);
       setView("exterior");
       setSaveOpen(true);

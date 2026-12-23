@@ -16,21 +16,21 @@ const views: { value: CarView; label: string; alt: string }[] = [
 ];
 
 // Every picture of a car has the same size (the renders are 1600 × 640), so the layers line up.
-const WIDTH = 1600;
-const HEIGHT = 640;
+export const WIDTH = 1600;
+export const HEIGHT = 640;
 // 640px is the picture column on large screens; below that it is at most max-w-2xl (672px).
 const SIZES = "(min-width: 1024px) 640px, (min-width: 720px) 672px, 100vw";
 // Higher than the default 75: the renders are already compressed, and car edges go soft.
-const QUALITY = 90;
+export const QUALITY = 90;
 
 /** Starts loading an option's picture before it is chosen, so it shows at once. */
-export function preloadLayer(src: string) {
+export function preloadLayer(src: string, sizes = SIZES) {
   const { props } = getImageProps({
     src,
     alt: "",
     width: WIDTH,
     height: HEIGHT,
-    sizes: SIZES,
+    sizes,
     quality: QUALITY,
   });
   preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes });

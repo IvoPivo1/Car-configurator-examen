@@ -1,9 +1,12 @@
+import Image from "next/image";
+
 import { BrandCard } from "@/components/brand-card";
-import { CarSilhouette } from "@/components/car-silhouette";
 import { ModelRow } from "@/components/model-row";
 import { ButtonLink } from "@/components/ui/button-link";
+import { ShowcaseCar } from "@/features/configurator/showcase-car";
 import { brandStyle } from "@/lib/brand-style";
-import { getBrands, getModelsByBrand } from "@/server/catalog";
+import { pickShowcaseCar } from "@/lib/showcase-car";
+import { getBrands, getModelsByBrand, getPublishedCars } from "@/server/catalog";
 
 const steps = [
   {
@@ -20,114 +23,97 @@ const steps = [
   },
 ];
 
-const swatches = [
-  { name: "Fjord Green", colour: "#2f5d50" },
-  { name: "Arctic White", colour: "#edede8" },
-  { name: "Graphite Grey", colour: "#4a4f55" },
-  { name: "Midnight Blue", colour: "#1c2a4a" },
-];
-
 export default async function Home() {
-  const brands = await getBrands();
+  const [brands, publishedCars] = await Promise.all([getBrands(), getPublishedCars()]);
+  const showcase = pickShowcaseCar(publishedCars);
   // With one brand there is nothing to choose between, so show its cars right away.
   const onlyBrand = brands.length === 1 ? brands[0] : null;
   const cars = onlyBrand ? await getModelsByBrand(onlyBrand.slug) : [];
-  const onlyCar = cars.length === 1 ? cars[0] : null;
+  // With one car in total, the showcase already shows it.
+  const showList = !showcase || publishedCars.length > 1;
 
   return (
     <>
       <section
         aria-labelledby="hero-heading"
-        className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-2"
+        // White buttons on the black banner.
+        className="relative isolate flex min-h-[min(44rem,calc(100svh-4rem))] overflow-hidden bg-black text-white [--brand-on-primary:black] [--brand-primary:white]"
       >
-        <div className="motion-safe:animate-[fade-up_600ms_ease-out_both]">
-          <p className="text-sm font-medium text-muted">Car configurator</p>
+        {/* Only sets the mood. The picture ends in black, so it blends into the banner. */}
+        <Image
+          src="/home-banner.webp"
+          alt=""
+          width={2400}
+          height={1200}
+          preload
+          sizes="(min-width: 1280px) 100vw, 1200px"
+          // The standard 75 makes dark areas and fine edges blurry.
+          quality={90}
+          className="absolute inset-x-0 bottom-0 -z-10 h-[56%] w-full object-cover object-[85%_50%] lg:h-[78%] lg:object-right xl:h-full"
+        />
+        <div className="mx-auto w-full max-w-6xl px-6 pt-12 pb-72 md:pt-20 xl:self-center xl:py-20">
           <h1
             id="hero-heading"
-            className="mt-4 text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl"
+            className="max-w-xl text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl"
           >
             Design your next car, one choice at a time.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
-            Pick a car, choose paint, wheels and interior, and watch the price update as you go.
-            Save your favourites and come back to them later.
+          <p className="mt-5 max-w-md text-lg leading-8 text-white/80">
+            Choose paint, wheels and interior, and watch the price update as you go.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {onlyBrand && onlyCar ? (
-              <ButtonLink href={`/${onlyBrand.slug}/${onlyCar.slug}/configure`} prefetch>
-                Configure {onlyCar.name}
-              </ButtonLink>
+          <ButtonLink href={showcase ? "#colour" : "#cars"} className="mt-8">
+            {showcase ? "Pick a colour" : "Choose a car"}
+          </ButtonLink>
+        </div>
+      </section>
+
+      {showcase && (
+        <section
+          // The Cars link in the header goes here when there is no list.
+          id={showList ? undefined : "cars"}
+          aria-labelledby="colour"
+          className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24"
+        >
+          <h2 id="colour" className="scroll-mt-10 text-3xl font-semibold tracking-[-0.03em]">
+            Start with the colour
+          </h2>
+          <ShowcaseCar brand={showcase.brand} model={showcase.model} category={showcase.category} />
+        </section>
+      )}
+
+      {showList && (
+        <section
+          id="cars"
+          aria-labelledby="cars-heading"
+          className="scroll-mt-6 border-t border-line"
+        >
+          <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+            <h2 id="cars-heading" className="text-3xl font-semibold tracking-[-0.03em]">
+              {onlyBrand ? "Cars" : "Choose a brand"}
+            </h2>
+            {onlyBrand ? (
+              <ul style={brandStyle(onlyBrand.theme)} className="mt-10 grid gap-16">
+                {cars.map((car) => (
+                  <li key={car.slug}>
+                    <ModelRow brandSlug={onlyBrand.slug} model={car} headingLevel="h3" />
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <ButtonLink href="#cars">Choose a car</ButtonLink>
+              <ul className="mt-10 grid gap-6 md:grid-cols-2">
+                {brands.map((brand) => (
+                  <li key={brand.slug}>
+                    <BrandCard
+                      brand={brand}
+                      car={publishedCars.find((car) => car.brand.slug === brand.slug)?.model}
+                    />
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-        </div>
-
-        <figure className="rounded-3xl border border-line p-3">
-          <div className="rounded-2xl bg-stage px-6 pt-14 pb-8">
-            <CarSilhouette className="w-full text-[#2f5d50]" />
-          </div>
-          <div aria-hidden="true" className="grid gap-6 px-3 pt-6 pb-3 sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-medium text-muted">Paint · Fjord Green</p>
-              <div className="mt-3 flex gap-3">
-                {swatches.map((swatch, i) => (
-                  <span
-                    key={swatch.name}
-                    className={`size-7 rounded-full border border-black/10 ${i === 0 ? "ring-2 ring-foreground ring-offset-2" : ""}`}
-                    style={{ backgroundColor: swatch.colour }}
-                  />
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-muted">Wheels</p>
-              <div className="mt-3 inline-flex rounded-full bg-stage p-1">
-                {['19"', '20"', '21"'].map((size, i) => (
-                  <span
-                    key={size}
-                    className={`rounded-full px-3 py-1 text-sm ${i === 1 ? "bg-foreground text-inverse" : "text-muted"}`}
-                  >
-                    {size}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-          <figcaption className="mx-3 mt-3 border-t border-line pt-4 pb-1 text-sm text-muted">
-            Preview of the configurator.
-          </figcaption>
-        </figure>
-      </section>
-
-      <section
-        id="cars"
-        aria-labelledby="cars-heading"
-        className="scroll-mt-6 border-t border-line"
-      >
-        <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
-          <h2 id="cars-heading" className="text-3xl font-semibold tracking-[-0.03em]">
-            {onlyBrand ? "Cars" : "Choose a brand"}
-          </h2>
-          {onlyBrand ? (
-            <ul style={brandStyle(onlyBrand.theme)} className="mt-10 grid gap-16">
-              {cars.map((car) => (
-                <li key={car.slug}>
-                  <ModelRow brandSlug={onlyBrand.slug} model={car} headingLevel="h3" />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <ul className="mt-10 grid gap-6 md:grid-cols-2">
-              {brands.map((brand) => (
-                <li key={brand.slug}>
-                  <BrandCard brand={brand} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+        </section>
+      )}
 
       <section
         id="how-it-works"

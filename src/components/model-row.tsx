@@ -26,17 +26,16 @@ export function ModelRow({
 
   return (
     <article className="grid items-center gap-8 lg:grid-cols-[3fr_2fr] lg:gap-12">
-      <div className="rounded-3xl bg-brand-accent px-6 py-10 md:px-12 md:py-16">
-        <Image
-          src={model.images.main.src}
-          alt={model.images.main.alt}
-          width={600}
-          height={240}
-          preload={preload}
-          sizes="(min-width: 1024px) 560px, 100vw"
-          className="h-auto w-full"
-        />
-      </div>
+      {/* No panel behind the car: the renders have a soft shadow that needs a white page. */}
+      <Image
+        src={model.images.main.src}
+        alt={model.images.main.alt}
+        width={1600}
+        height={640}
+        preload={preload}
+        sizes="(min-width: 1024px) 640px, 100vw"
+        className="h-auto w-full"
+      />
       <div>
         <Heading className="text-3xl font-semibold tracking-[-0.03em]">{model.name}</Heading>
         {model.tagline && <p className="mt-1 text-muted">{model.tagline}</p>}
