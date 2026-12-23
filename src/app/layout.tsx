@@ -19,11 +19,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "ConfigAuto (beta)",
+    default: "ConfigAuto",
     template: "%s · ConfigAuto",
   },
   description:
-    "Design your next car one choice at a time. ConfigAuto is in beta and the configurator opens soon.",
+    "Choose paint, wheels and interior, see the car and price change, and save your configurations.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
