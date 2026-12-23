@@ -299,7 +299,10 @@ def render(name, cam, folder=OUT, exposure=0.0):
 def render_banner():
     """The nose of the car coming out of the dark, with room for the headline on the left."""
     scene.render.film_transparent = False
-    scene.render.resolution_x, scene.render.resolution_y = (1200, 600) if PREVIEW else (2400, 1200)
+    scene.render.resolution_x, scene.render.resolution_y = (1200, 600) if PREVIEW else (3840, 1920)
+    # Fills the whole screen, so it needs more than the car pictures.
+    scene.cycles.samples = SAMPLES * 2
+    scene.render.image_settings.quality = 95
     scene.render.image_settings.color_mode = "RGB"
 
     world = bpy.data.worlds.new("Black")

@@ -8,6 +8,9 @@ import { brandStyle } from "@/lib/brand-style";
 import { pickShowcaseCar } from "@/lib/showcase-car";
 import { getBrands, getModelsByBrand, getPublishedCars } from "@/server/catalog";
 
+// Imported, so its address changes with the picture and browsers never show an old one.
+import banner from "../../public/home-banner.webp";
+
 const steps = [
   {
     title: "Choose a car",
@@ -41,10 +44,8 @@ export default async function Home() {
       >
         {/* Only sets the mood. The picture ends in black, so it blends into the banner. */}
         <Image
-          src="/home-banner.webp"
+          src={banner}
           alt=""
-          width={2400}
-          height={1200}
           preload
           sizes="(min-width: 1280px) 100vw, 1200px"
           // The standard 75 makes dark areas and fine edges blurry.
