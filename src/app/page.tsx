@@ -60,9 +60,6 @@ export default async function Home() {
             ) : (
               <ButtonLink href="#cars">Choose a car</ButtonLink>
             )}
-            <p className="text-sm text-muted">
-              In beta: you can try every option, but you can&apos;t save a car yet.
-            </p>
           </div>
         </div>
 
@@ -98,7 +95,7 @@ export default async function Home() {
             </div>
           </div>
           <figcaption className="mx-3 mt-3 border-t border-line pt-4 pb-1 text-sm text-muted">
-            Preview of the configurator. Not interactive yet.
+            Preview of the configurator.
           </figcaption>
         </figure>
       </section>
@@ -139,7 +136,7 @@ export default async function Home() {
       >
         <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
           <h2 id="steps-heading" className="text-3xl font-semibold tracking-[-0.03em]">
-            How it will work
+            How it works
           </h2>
           <ol className="mt-10 grid gap-6 md:grid-cols-3">
             {steps.map((step, i) => (

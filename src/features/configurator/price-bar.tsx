@@ -20,7 +20,7 @@ export function PriceBar({
   const { total } = usePrice();
 
   return (
-    <div className="sticky bottom-0 z-10 -mx-6 mt-8 flex items-center justify-between gap-4 border-t border-line bg-background px-6 py-4 lg:mx-0 lg:px-0">
+    <div className="sticky bottom-0 z-10 -mx-6 mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line bg-background px-6 py-4 lg:mx-0 lg:px-0">
       <p>
         <span className="block text-sm text-muted">Total price</span>
         <span className="block text-xl font-semibold whitespace-nowrap">{formatPrice(total)}</span>
