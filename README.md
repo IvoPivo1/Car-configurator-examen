@@ -19,13 +19,33 @@ A car configurator that car companies run themselves. In the admin panel they ad
 - Add option categories (one choice or several) and options with price, colour sample and a picture drawn on top of the car.
 - Show or hide brands and cars. Customers see every change straight away.
 
-## Tech stack
+## Tech stack and why
 
-Next.js 16 (App Router, Server Components and Server Actions), React 19, TypeScript, Tailwind CSS 4, MongoDB Atlas with Zod, Better Auth, Zustand and Vercel Blob, hosted on Vercel. The reasons are in [docs/adr/001-tech-stack.md](docs/adr/001-tech-stack.md) and the data model in [docs/database-plan.md](docs/database-plan.md).
+| Part      | Choice                                         | Why                                                                                                                                                 |
+| --------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript  | Pages and server code in one project. Pages are built on the server, so little JavaScript is sent. React with Vite would need a separate API.       |
+| Database  | MongoDB Atlas with the official driver and Zod | A car with its categories and options fits in one document, so the configurator needs one read. Zod checks the data and gives the TypeScript types. |
+| Login     | Better Auth                                    | Hashed passwords, sessions in the database and HttpOnly cookies, instead of writing our own security code.                                          |
+| State     | Zustand                                        | Shared state for the configurator with very little code. Redux Toolkit would be more than this needs.                                               |
+| Styling   | Tailwind CSS 4 and CSS variables               | Quick to work with, and each brand's colours come from the database as variables.                                                                   |
+| Pictures  | `next/image` and Vercel Blob                   | Right size and format for each screen. Blob stores what the admin uploads.                                                                          |
+| Hosting   | Vercel and GitHub Actions                      | Every merge to `main` is published automatically.                                                                                                   |
+
+More detail and the alternatives: [docs/adr/001-tech-stack.md](docs/adr/001-tech-stack.md). Data model: [docs/database-plan.md](docs/database-plan.md).
+
+## How it works
+
+- **Choices and price.** A Zustand store holds the chosen options (`src/features/configurator/store.ts`). The picture, price bar and summary all read from it, so they change together. The price comes from one function, `calculatePrice`, used in both the browser and the server.
+- **Car picture.** The car is a base picture with see-through layers on top, one for each chosen colour, wheel or interior. That way every combination works without its own picture. A layer starts loading when the option is pointed at or focused.
+- **Saving (CRUD).** Server Actions create, change and delete configurations. The server takes the user from the session, works out the price itself and filters every query on the user's id, so nobody can reach someone else's cars (`src/lib/db/configurations.ts`).
+- **Save before login.** Visitors can press Save without an account. Their choices are kept in the browser while they log in or register, and are then restored.
+- **Admin.** Users have a role that can't be set when registering. Every admin page and admin action checks it on the server. Uploaded pictures are checked by content and size.
+- **Speed.** The catalogue is cached and the public pages are built ahead of time. When an admin saves, the cache is cleared, so customers see the change straight away.
+- **Accessibility.** Native radio buttons, checkboxes and dialogs, a skip link, focus that follows the steps, price changes announced to screen readers, and animations that respect reduced motion.
 
 ## Run it locally
 
-Needs Node.js 24 and a MongoDB database (a free Atlas M0 cluster works).
+Needs Node.js 24 and a MongoDB database (a free Atlas M0 cluster works). A MongoDB on your own computer must run as a replica set, otherwise accounts can't be created.
 
 1. Install: `npm ci`
 2. Copy `.env.example` to `.env.local` and fill in the values:
@@ -68,6 +88,36 @@ The login details for the test accounts on the live site are handed in with the 
 
 ## Course requirements (G and VG)
 
-<!-- Paste the G and VG requirements from the course brief here and tick off each one with where it is met. -->
+Ticked items are done. The others say what is left.
 
-- [ ] _List the requirements from the course brief._
+### G
+
+- [ ] Target audience analysis: [desk research](docs/research/target-audience.md), [personas](docs/research/personas.md) and [user stories](docs/research/user-stories.md) are written. Survey, interviews and competitor analysis are left.
+- [x] Project management tool with a backlog: GitHub Projects and [issues](https://github.com/IvoPivo1/Car-configurator-examen/issues)
+- [x] Wireframes and prototype in Figma, for desktop and mobile (#9, #11, #12)
+- [x] Design checked for accessibility (#13)
+- [x] Modern JavaScript framework: Next.js and React
+- [x] Database: MongoDB
+- [x] State handling and dynamic components
+- [x] Semantic HTML and WCAG 2.1: see [docs/testing.md](docs/testing.md)
+- [x] Responsive on mobile and desktop: tested from 320 to 1920 px
+- [x] README
+- [x] Git and a repository on GitHub
+- [ ] Final report
+- [x] Published: https://car-configurator-examen.vercel.app
+- [x] No crashes or dead ends: the whole flow is tested, with pages for errors and missing pages
+
+### VG
+
+- [ ] Interactive prototype that closely matches the finished app: made in Figma, final comparison with the app is left
+- [x] State management library: Zustand
+- [ ] WCAG 2.1 A and AA without exceptions: 0 axe violations. WAVE and screen reader test are left.
+- [x] Optimised: Lighthouse performance 100, see [docs/testing.md](docs/testing.md)
+- [x] CRUD with safe handling of user data
+- [x] Secure login that protects the data
+- [x] Fully responsive
+- [x] README that explains technical choices and how features work
+- [x] Feature branches, pull requests and clear commit messages
+- [x] Automatic build and deploy
+- [ ] Final report with deeper analysis
+- [ ] Tested on several devices and browsers: Chrome, Firefox and WebKit done. Edge and real phones are left.
