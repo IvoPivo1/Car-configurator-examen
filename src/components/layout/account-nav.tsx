@@ -46,7 +46,8 @@ export function AccountNav() {
           Account
         </Link>
       </li>
-      <li>
+      {/* No room on phones; the account page has a log out button too. */}
+      <li className="max-sm:hidden">
         <LogoutButton className={`${navLinkStyles} cursor-pointer`} />
       </li>
     </>

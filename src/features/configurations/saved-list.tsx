@@ -43,7 +43,7 @@ export function SavedList({ items }: { items: SavedItem[] }) {
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="mt-3 text-4xl font-semibold tracking-[-0.035em] focus:outline-none sm:text-5xl"
+        className="mt-3 text-4xl font-semibold tracking-[-0.035em] break-words focus:outline-none sm:text-5xl"
       >
         Saved configurations
       </h1>
