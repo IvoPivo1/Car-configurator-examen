@@ -7,18 +7,13 @@ import { OptionCard } from "./option-card";
 import { useChosen, useConfigurator } from "./store-context";
 
 /** Checkbox group for any category where the customer can pick several options. */
-export function MultipleChoice({
-  category,
-  labelledBy,
-}: {
-  category: CatalogCategory;
-  labelledBy: string;
-}) {
+export function MultipleChoice({ category }: { category: CatalogCategory }) {
   const chosen = useChosen(category.id);
   const toggle = useConfigurator((state) => state.toggle);
 
   return (
-    <fieldset aria-labelledby={labelledBy} className="grid gap-3">
+    <fieldset className="grid gap-3">
+      <legend className="sr-only">{category.name}</legend>
       {category.options.map((option) => (
         <OptionCard
           key={option.id}

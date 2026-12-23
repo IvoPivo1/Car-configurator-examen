@@ -15,7 +15,8 @@ import { StepNav } from "./step-nav";
 import { ConfiguratorProvider, useConfigurator } from "./store-context";
 import { Summary, type OpenConfiguration } from "./summary";
 
-const panel = "pt-6";
+// Showing a hidden step starts its animation again, so each step fades in.
+const panel = "pt-6 motion-safe:animate-[fade-in_200ms_ease-out]";
 const heading =
   "mb-5 scroll-mt-72 text-2xl font-semibold tracking-[-0.02em] focus:outline-none lg:scroll-mt-8";
 
@@ -126,7 +127,7 @@ function Steps({
               <h2 id={headingId(i)} tabIndex={-1} className={heading}>
                 {category.name}
               </h2>
-              <Choice category={category} labelledBy={headingId(i)} />
+              <Choice category={category} />
             </section>
           );
         })}
