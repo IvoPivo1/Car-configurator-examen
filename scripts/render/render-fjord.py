@@ -14,6 +14,8 @@ Every picture has the same size and camera, so the layers line up:
 - wheels-*.webp     only the wheels; the rest of the car is cut out (holdout)
 - interior.webp     the cabin with the default seats
 - interior-*.webp   only the seats; the rest of the cabin is cut out
+- home-banner.webp  the dark picture at the top of the home page (public/), only made
+                    with `--only home-banner`, because it needs its own light and floor
 
 Logos and badges of the real car are hidden, so it reads as the fictional brand.
 """
@@ -294,11 +296,72 @@ def render(name, cam, folder=OUT, exposure=0.0):
     bpy.ops.render.render(write_still=True)
 
 
+def render_banner():
+    """The nose of the car coming out of the dark, with room for the headline on the left."""
+    scene.render.film_transparent = False
+    scene.render.resolution_x, scene.render.resolution_y = (1200, 600) if PREVIEW else (2400, 1200)
+    scene.render.image_settings.color_mode = "RGB"
+
+    world = bpy.data.worlds.new("Black")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0, 0, 0, 1)
+    scene.world = world
+    for obj in objects:
+        if obj.type == "LIGHT":
+            obj.hide_render = True
+
+    ground = setup_ground()
+    ground.is_shadow_catcher = False
+    floor = bpy.data.materials.new("Floor")
+    floor.use_nodes = True
+    bsdf = floor.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (0.03, 0.032, 0.038, 1)
+    bsdf.inputs["Roughness"].default_value = 0.3
+    ground.data.materials.append(floor)
+
+    # Black windows, so the light cabin doesn't draw attention.
+    glass = bpy.data.materials.new("Dark glass")
+    glass.use_nodes = True
+    bsdf = glass.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (0.002, 0.002, 0.003, 1)
+    bsdf.inputs["Roughness"].default_value = 0.04
+    for obj in objects:
+        for slot in obj.material_slots:
+            if slot.material and slot.material.name == "Glass":
+                slot.material = glass
+
+    # Thin strips that only light the car, and a glow that only lights the floor.
+    car = bpy.data.collections.new("Car only")
+    for obj in objects:
+        if obj.type == "MESH" and obj != ground:
+            car.objects.link(obj)
+    for light in (
+        area_light("Top strip", (0.2, 0, 3.2), (0, 0, 0), (0.25, 7), 260),
+        area_light("Back rim", (-4, 3, 1.6), (0, 0, 0.8), (0.25, 6), 300),
+        area_light("Side strip", (4.5, 1.5, 1.5), (0, 0, 0.7), (0.12, 6), 60),
+        area_light("Front line", (2.2, -6.5, 2.4), (0.3, -2.2, 0.6), (3.5, 0.12), 70),
+    ):
+        light.light_linking.receiver_collection = car
+    floor_only = bpy.data.collections.new("Floor only")
+    floor_only.objects.link(ground)
+    glow = area_light("Floor glow", (0.8, -2.6, 3), (0.8, -2.6, 0), (2.5, 3), 160)
+    glow.light_linking.receiver_collection = floor_only
+    glow.visible_glossy = False
+
+    set_paint("midnight-blue")
+    set_rims("gloss-black", prepare_rims())
+    close = camera("Banner", (4.3, -4.6, 0.7), (0.5, -3.0, 0.85), 50)
+    render("home-banner", close, OUT if PREVIEW else os.path.join(ROOT, "public"), 0.3)
+
+
 def main():
     for name in LOGOS:
         objects[name].hide_render = True
 
     setup_render()
+    if ONLY == {"home-banner"}:
+        render_banner()
+        return
     setup_world()
     setup_lights()
     ground = setup_ground()
