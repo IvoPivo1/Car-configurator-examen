@@ -37,13 +37,15 @@ export default async function PreviewPage({ params }: Props) {
     brand: `/admin/brands/${brand.slug}`,
   };
   const ref = { brand: brand.slug, model: car.slug };
+  // With the car in it, because Next.js keeps the previous page hidden in the document.
+  const missingId = `missing-${ref.brand}-${ref.model}`;
 
   return (
     <>
       <CarHeader brand={brand} car={car} current="preview" />
 
-      <section aria-labelledby="missing-title" className="mt-8 rounded-2xl bg-stage p-5 sm:p-6">
-        <h2 id="missing-title" className="text-xl font-semibold tracking-[-0.02em]">
+      <section aria-labelledby={missingId} className="mt-8 rounded-2xl bg-stage p-5 sm:p-6">
+        <h2 id={missingId} className="text-xl font-semibold tracking-[-0.02em]">
           {missing.length > 0 ? "Left to do" : "This car is ready"}
         </h2>
         {missing.length > 0 && (

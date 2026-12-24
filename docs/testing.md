@@ -1,7 +1,7 @@
 # Testing
 
 - **Issues:** #49–#53, #66
-- **Date:** 23 December 2026
+- **Date:** 23 December 2026, and 24 December for the [faster admin panel](#faster-admin-panel)
 
 Tested on a production build (`next build`, `next start`) on a local computer, with a separate test database.
 
@@ -31,6 +31,19 @@ Performance, accessibility and best practices were 100 on every page below, on b
 
 The login page scores lower on SEO because it is deliberately hidden from search engines. The live site also has network delay, so measure it there too.
 
+### Faster admin panel
+
+Tested on 24 December 2026 in Chrome only, on a production build with a local test database and a stand-in for Vercel Blob. Firefox, WebKit and Lighthouse were not run again.
+
+| Test            | How                                                                                                                                                                                  | Result                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| Automated tests | Vitest, 221 tests including the database tests                                                                                                                                       | All pass                         |
+| Whole flow      | New brand, first car without pictures, suggested categories, quick options, prices, copy from another car, preview, pictures, show to customers                                      | Works, no console errors         |
+| Accessibility   | axe-core on 10 admin pages and states at 320, 375 and 1440 px                                                                                                                        | 0 violations                     |
+| Responsive      | The same 10 states, also with WCAG text spacing                                                                                                                                      | No sideways scrolling            |
+| Keyboard        | Tab through the options page, tick and add a category, save prices with Enter                                                                                                        | Focus is never behind the bar    |
+| Admin security  | The four new admin requests (add categories, copy, save prices, show car) sent again as an ordinary user and logged out. Showing a car without pictures, with a request sent by hand | All refused, and nothing changed |
+
 ## Problems found and fixed
 
 | Problem                                                                                                                                                                                                     | Fix                                                             |
@@ -39,6 +52,8 @@ The login page scores lower on SEO because it is deliberately hidden from search
 | The header was wider than the screen on phones when logged in                                                                                                                                               | Log out is on the account page on phones, and the menu can wrap |
 | The price bar was too wide at 320 px with extra text spacing                                                                                                                                                | The bar can wrap                                                |
 | Option groups had no `legend`, and the error summary had a name but no role                                                                                                                                 | Added both                                                      |
+| A quick option without a colour field could not be added                                                                                                                                                    | The hidden colour value is always sent (`quick-option.tsx`)     |
+| Focus could go to the previous car's page, which Next.js keeps hidden in the document                                                                                                                       | Ids on the admin pages have the car in them                     |
 | Two links next to each other went to the same page in the configurator                                                                                                                                      | The brand bar is no longer a link                               |
 
 ## Left to do by hand

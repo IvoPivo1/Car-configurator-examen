@@ -39,8 +39,8 @@
 - `unusedCategorySuggestions(categories: { name: string }[]): CategorySuggestion[]`
 - `unusedOptionSuggestions(category: { name: string; options: { name: string }[] }): CategorySuggestion["options"]`
 
-- [ ] Tests: names and aliases are unique; every suggestion passes `optionCategoryInputSchema` as an empty category; starters are Colour, Wheels, Interior, Extras; no suggestion has a price; "paint" finds Colour; a car with "Rims" is not offered Wheels; an option already in the category is not offered.
-- [ ] Run `npx vitest run src/lib/admin/suggestions.test.ts`: fails, then passes after writing the file. Commit.
+- [x] Tests: names and aliases are unique; every suggestion passes `optionCategoryInputSchema` as an empty category; starters are Colour, Wheels, Interior, Extras; no suggestion has a price; "paint" finds Colour; a car with "Rims" is not offered Wheels; an option already in the category is not offered.
+- [x] Run `npx vitest run src/lib/admin/suggestions.test.ts`: fails, then passes after writing the file. Commit.
 
 ### Task 2: Edits for many categories, options and prices
 
@@ -52,8 +52,8 @@
 - `copyCategories(categories: OptionCategory[], source: OptionCategory[], categoryIds: string[])`: new `_id`s, no pictures, merges into a category with the same name.
 - `savePrices(categories: OptionCategory[], prices: Record<string, number>)`: keyed by option id. Fails without changing anything if an option no longer exists.
 
-- [ ] Tests for each rule above, plus: copying keeps price, detail, colour and the default; copying into a category with options keeps its default and its existing prices; `source` is not changed; an empty list of names or ids fails with "Choose at least one category".
-- [ ] Fail, implement, pass, commit.
+- [x] Tests for each rule above, plus: copying keeps price, detail, colour and the default; copying into a category with options keeps its default and its existing prices; `source` is not changed; an empty list of names or ids fails with "Choose at least one category".
+- [x] Fail, implement, pass, commit.
 
 ### Task 3: Web address, stand-in pictures and "what is missing"
 
@@ -70,7 +70,7 @@
 - `pricesFormSchema`: `Record<option id, price>` from text values
 - `copyFormSchema`: `{ brand, model, categoryIds }`
 
-- [ ] Tests for each rule, fail, implement, pass, commit.
+- [x] Tests for each rule, fail, implement, pass, commit.
 
 ### Task 4: Server Actions
 
@@ -85,30 +85,30 @@
 - `saveCarAction` uses `STAND_IN` for missing pictures of a new car, and refuses `published` while one is left
 - `saveBrandAction` sends a new brand to `/admin/cars/new?brand=<slug>`
 
-- [ ] Implement, `npm run typecheck`, commit. Proven in Task 7 against a real database, also as an ordinary user and logged out.
+- [x] Implement, `npm run typecheck`, commit. Proven in Task 7 against a real database, also as an ordinary user and logged out.
 
 ### Task 5: Options page
 
 **Files:** Create `src/features/admin/add-categories.tsx`, `quick-option.tsx`, `copy-dialog.tsx`, `price-editor.tsx`. Modify `category-section.tsx`, `category-dialog.tsx`, `option-dialog.tsx`, `src/app/admin/cars/[brand]/[model]/page.tsx`
 
-- [ ] `AddCategories`: checkboxes that look like chips, a button that counts ("Add 4 categories"), "Write your own", "Copy from another car". Announces what was added.
-- [ ] `QuickOption`: suggestions, name, price, colour sample where the category uses colours. After adding, the fields are empty, focus is on the name, and the addition is announced.
-- [ ] `PriceEditor` holds changed prices as `{ value, from }`, so a change is dropped when the option is gone or its saved price is no longer `from`. A bar with "Save prices" and "Undo" shows while something is changed. The browser asks before leaving with unsaved prices.
-- [ ] `CopyDialog`: car list, then its categories, all ticked.
-- [ ] Lint, typecheck, commit.
+- [x] `AddCategories`: checkboxes that look like chips, a button that counts ("Add 4 categories"), "Write your own", "Copy from another car". Announces what was added.
+- [x] `QuickOption`: suggestions, name, price, colour sample where the category uses colours. After adding, the fields are empty, focus is on the name, and the addition is announced.
+- [x] `PriceEditor` holds changed prices as `{ value, from }`, so a change is dropped when the option is gone or its saved price is no longer `from`. A bar with "Save prices" and "Undo" shows while something is changed. The browser asks before leaving with unsaved prices.
+- [x] `CopyDialog`: car list, then its categories, all ticked.
+- [x] Lint, typecheck, commit.
 
 ### Task 6: Preview and smoother start
 
 **Files:** Create `src/app/admin/cars/[brand]/[model]/preview/page.tsx`, `src/features/admin/publish-button.tsx`, `src/features/admin/name-and-address.tsx`. Modify `car-header.tsx`, `car-form.tsx`, `brand-form.tsx`, `image-field.tsx`, `src/app/admin/page.tsx`, `src/app/admin/cars/new/page.tsx`, `src/features/configurator/configurator.tsx`, `summary.tsx`
 
-- [ ] Preview tab: what is missing, show or hide button, and the configurator with `preview`, which has no save button.
-- [ ] `NameAndAddress`: the address follows the name until it is typed by hand, only for new brands and cars.
-- [ ] Pictures are optional in the car form. "Add car" per brand on the overview. Fix the "0–100 km/h" label.
-- [ ] Lint, typecheck, commit.
+- [x] Preview tab: what is missing, show or hide button, and the configurator with `preview`, which has no save button.
+- [x] `NameAndAddress`: the address follows the name until it is typed by hand, only for new brands and cars.
+- [x] Pictures are optional in the car form. "Add car" per brand on the overview. Fix the "0–100 km/h" label.
+- [x] Lint, typecheck, commit.
 
 ### Task 7: Test everything in a browser and update the documents
 
-- [ ] Production build with a local database. Walk through: new brand → first car without pictures → suggested categories → quick options → prices → copy → preview → refuse to show → pictures → show → customer page.
-- [ ] axe-core on the new screens at 375 and 1440 px: 0 violations. No sideways scrolling at 320 px. Keyboard only. No console errors.
-- [ ] The four new actions sent as an ordinary user and logged out: refused, nothing changed.
-- [ ] Update `README.md`, `CONTRIBUTING.md` and `docs/testing.md`. Lint, format, typecheck, all tests including the database tests, build. Commit and push.
+- [x] Production build with a local database. Walk through: new brand → first car without pictures → suggested categories → quick options → prices → copy → preview → refuse to show → pictures → show → customer page.
+- [x] axe-core on the new screens at 375 and 1440 px: 0 violations. No sideways scrolling at 320 px. Keyboard only. No console errors.
+- [x] The four new actions sent as an ordinary user and logged out: refused, nothing changed.
+- [x] Update `README.md`, `CONTRIBUTING.md` and `docs/testing.md`. Lint, format, typecheck, all tests including the database tests, build. Commit and push.

@@ -199,11 +199,21 @@ Only users with the `admin` role can open `/admin`. Nobody can get the role by r
 
 The admin adds and changes brands (`/admin/brands/new`, `/admin/brands/[brand]`) and cars (`/admin/cars/new`, a car's **Car details**) in the panel; the seed script is only needed for the first data. The Server Actions are `saveBrandAction` and `saveCarAction` in `src/features/admin/actions.ts`, and the form rules are in `src/lib/admin/forms.ts`.
 
-- A new car needs all three pictures and starts hidden with no options; after saving, the admin goes on to its options. Changing a car keeps its options and the pictures that aren't replaced.
+- After a new brand, the admin goes on to its first car, and after a new car to its options. The web address follows the name until it is typed by hand.
+- A new car starts hidden and can be saved without pictures. It then gets the neutral drawings in `public/cars/stand-in/`. A car with one of those can't be shown to customers (`src/lib/admin/readiness.ts`). Changing a car keeps its options and the pictures that aren't replaced.
 - The web address must be unique (per brand for cars). Saved configurations point to the car's id, so changing the address doesn't break them.
 - Brand colours are checked when saving: text on buttons and on the picture background needs 4.5:1, and the button colour needs 3:1 against the white page.
 - A save is refused if someone else changed the car or brand since the page was loaded, the same as for options.
 - Customers see every change straight away (`updateTag(CATALOG_TAG)`).
+
+### Categories, options and prices
+
+The rules are pure functions in `src/lib/admin/category-edits.ts`, and the Server Actions around them are in `src/features/admin/actions.ts`.
+
+- **Suggestions:** the ready-made categories and options are a list in `src/lib/admin/suggestions.ts`. Change that file to add one. A suggestion fills in the name and colour, never the price.
+- **Copying from another car:** pictures stay behind, because they only fit the car they show. If the car already has a category with the same name, only the options it lacks are added, and its own prices stay.
+- **Prices:** changed prices in the list are saved together. If one of them can't be saved, none are.
+- **Preview** (`/admin/cars/[brand]/[model]/preview`): the real configurator without the save button, only for admins, so it also works for hidden cars. Above it is what is left to do and the button that shows or hides the car.
 
 ## Picture uploads
 
