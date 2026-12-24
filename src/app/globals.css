@@ -22,6 +22,31 @@
   --brand-on-accent: var(--foreground);
 }
 
+/*
+ * The black parts: the header and pages that meet the banner, the interior on the home page
+ * and the footer. Everything inside uses the same variables, so fields and buttons just work.
+ */
+.theme-dark {
+  color-scheme: dark;
+  --background: #000000;
+  --stage: #1a1b1e;
+  --line: #303237;
+  --foreground: #ffffff;
+  --muted: #a6a9b1;
+  --inverse: #0a0a0b;
+  --focus: #8ab4ff;
+  --error: #ff8a80;
+  --error-soft: #2b1210;
+
+  --brand-primary: var(--foreground);
+  --brand-on-primary: var(--inverse);
+  --brand-accent: var(--stage);
+  --brand-on-accent: var(--foreground);
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-stage: var(--stage);
