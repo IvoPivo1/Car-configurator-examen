@@ -3,9 +3,11 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { brandStyle } from "@/lib/brand-style";
 import type { CatalogBrand, CatalogModelSummary } from "@/lib/catalog-types";
+import { formatPrice } from "@/lib/format-price";
 
-/** Brand panel with one of its cars. The link covers the whole card. */
-export function BrandCard({ brand, car }: { brand: CatalogBrand; car?: CatalogModelSummary }) {
+/** Brand panel with its cheapest car. The link covers the whole card. */
+export function BrandCard({ brand, cars }: { brand: CatalogBrand; cars: CatalogModelSummary[] }) {
+  const car = cars.toSorted((a, b) => a.basePrice - b.basePrice).at(0);
   return (
     <article
       style={brandStyle(brand.theme)}
@@ -34,6 +36,11 @@ export function BrandCard({ brand, car }: { brand: CatalogBrand; car?: CatalogMo
       </div>
       {brand.description && (
         <p className="mt-4 max-w-sm leading-7 text-muted">{brand.description}</p>
+      )}
+      {car && (
+        <p className="mt-4 font-medium">
+          {cars.length} {cars.length === 1 ? "car" : "cars"} from {formatPrice(car.basePrice)}
+        </p>
       )}
       <div className="mt-auto pt-8">
         <ButtonLink

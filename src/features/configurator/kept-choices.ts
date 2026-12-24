@@ -1,3 +1,5 @@
+import { useMemo, useSyncExternalStore } from "react";
+
 import type { Selections } from "@/lib/pricing/selections";
 
 /*
@@ -33,6 +35,41 @@ const isSelections = (value: unknown): value is Selections =>
     (ids) => Array.isArray(ids) && ids.every((id) => typeof id === "string"),
   );
 
+/** Reads choices kept for the configurator at `path`. Choices for another car are never used. */
+export function parseKeptChoices(raw: string | null, path: string): Selections | null {
+  try {
+    const kept: unknown = JSON.parse(raw ?? "null");
+    if (typeof kept !== "object" || kept === null) return null;
+    const { path: keptPath, selections } = kept as { path?: unknown; selections?: unknown };
+    return keptPath === path && isSelections(selections) ? selections : null;
+  } catch {
+    return null;
+  }
+}
+
+function readStorage(): string | null {
+  try {
+    return sessionStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+const neverChanges = () => () => {};
+
+/**
+ * The choices kept for the car at `path`, without removing them, or `null`. `undefined` until
+ * the browser has read them.
+ */
+export function useKeptChoices(path: string): Selections | null | undefined {
+  const raw = useSyncExternalStore<string | null | undefined>(
+    neverChanges,
+    readStorage,
+    () => undefined,
+  );
+  return useMemo(() => (raw === undefined ? undefined : parseKeptChoices(raw, path)), [raw, path]);
+}
+
 /**
  * The kept choices for this car, or `null`. `save` is true if the user has just come back
  * from logging in to save it. Removes both, so a reload doesn't restore or ask again.
@@ -45,15 +82,8 @@ export function takeKeptChoices(): { selections: Selections; save: boolean } | n
     window.history.replaceState(null, "", url);
   }
 
-  try {
-    const kept: unknown = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
-    if (typeof kept !== "object" || kept === null) return null;
-    const { path, selections } = kept as { path?: unknown; selections?: unknown };
-    // Choices for another car are never loaded into this one.
-    if (path !== url.pathname) return null;
-    sessionStorage.removeItem(KEY);
-    return isSelections(selections) ? { selections, save } : null;
-  } catch {
-    return null;
-  }
+  const selections = parseKeptChoices(readStorage(), url.pathname);
+  if (!selections) return null;
+  sessionStorage.removeItem(KEY);
+  return { selections, save };
 }

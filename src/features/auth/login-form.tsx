@@ -34,7 +34,14 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <>
       <ErrorSummary items={form.summary} attempt={form.attempt} />
-      <form noValidate onSubmit={form.onSubmit} onChange={form.onChange} className="grid gap-6">
+      <form
+        // Never in the address bar, also when the form is sent before the page's script has loaded.
+        method="post"
+        noValidate
+        onSubmit={form.onSubmit}
+        onChange={form.onChange}
+        className="grid gap-6"
+      >
         <TextField
           id={ids.email}
           name="email"
@@ -53,7 +60,7 @@ export function LoginForm({ next }: { next: string }) {
           error={form.errors.password}
         />
         <div>
-          <Button type="submit" aria-disabled={form.pending} className="w-full sm:w-auto">
+          <Button type="submit" aria-disabled={form.pending} className="w-full">
             {form.pending ? "Logging in…" : "Log in"}
           </Button>
         </div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loginPath, safeRedirectPath } from "./redirect";
+import { carToSave, loginPath, safeRedirectPath } from "./redirect";
 
 describe("safeRedirectPath", () => {
   it("keeps paths on this site, with query and hash", () => {
@@ -46,5 +46,28 @@ describe("loginPath", () => {
     expect(loginPath("/account")).toBe("/login?next=%2Faccount");
     expect(loginPath("/")).toBe("/login");
     expect(loginPath("//evil.com")).toBe("/login");
+  });
+});
+
+describe("carToSave", () => {
+  it("finds the car someone is logging in to save", () => {
+    expect(carToSave("/nordvik/fjord/configure?save=1")).toEqual({
+      brand: "nordvik",
+      model: "fjord",
+      path: "/nordvik/fjord/configure",
+    });
+  });
+
+  it("is null for every other address", () => {
+    for (const next of [
+      "/",
+      "/account",
+      "/nordvik/fjord/configure",
+      "/nordvik/configure?save=1",
+      "/account/configurations/1/edit?save=1",
+      "/Nordvik/../configure?save=1",
+    ]) {
+      expect(carToSave(next)).toBeNull();
+    }
   });
 });

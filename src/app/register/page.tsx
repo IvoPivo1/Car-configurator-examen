@@ -21,7 +21,8 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
   return (
     <AuthPage
       title="Create account"
-      intro="With an account you can save the cars you configure and come back to them."
+      intro="Save your cars and come back to them later."
+      next={next}
     >
       <RegisterForm next={next} />
     </AuthPage>

@@ -150,7 +150,19 @@ The edges of `exterior.webp` were faded to see-through after rendering, so the s
 
 The dark banner on the home page (`public/home-banner.webp`) is rendered with `--only home-banner`.
 
-Below it, the home page shows the published car with the most colours that have a picture (`src/lib/showcase-car.ts`). The colour chosen there is kept when the visitor goes on to the configurator.
+Below it, the home page shows the published car with the most colours that have a picture (`src/lib/showcase-car.ts` and `src/features/configurator/home-build.tsx`):
+
+- The first colour is the one closest to the paint in the banner (`BANNER_PAINT`). Change that value if the banner gets another colour.
+- The interior is shown if the car has a single-choice category for the inside with at least two options that have a colour and a picture.
+- The price list uses `calculatePrice`, like the configurator. The choices are kept when the visitor goes on to the configurator.
+
+## Header, login pages and black parts
+
+- `.theme-dark` in `globals.css` turns a part of a page black. It only changes the colour variables, so fields, buttons and error messages inside it work as they are.
+- The header is black on the home, login and register pages, so it runs into the banner, and white everywhere else (`DARK_PAGES` in `site-header.tsx`).
+- The header reads the login state in the browser, so the catalogue pages stay static. On phones every link is behind one **Menu** button.
+- `header-menu.tsx` is a button that shows and hides a list of links, not an ARIA `menu`. It closes on Escape, on a press outside it, when focus moves on and after choosing a link.
+- When someone presses Save without being logged in, the login and register pages show that car with their choices and the price (`kept-car.tsx`).
 
 - The pages read the cars from the database, so `npm run build` needs a database that has been seeded. CI starts its own empty MongoDB and runs `npm run seed` before the build.
 

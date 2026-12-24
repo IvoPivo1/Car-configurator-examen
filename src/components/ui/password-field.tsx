@@ -33,7 +33,7 @@ export function PasswordField({ label, id, hint, error, ...props }: Props) {
           type="button"
           aria-controls={id}
           onClick={() => setVisible((v) => !v)}
-          className="absolute top-1.5 right-1 bottom-0 my-auto h-9 rounded-md px-3 text-sm font-medium underline-offset-4 hover:underline"
+          className="absolute inset-y-0 right-1 my-auto h-9 rounded-md px-3 text-sm font-medium underline-offset-4 hover:underline"
         >
           {visible ? "Hide" : "Show"}
           <span className="sr-only"> password</span>

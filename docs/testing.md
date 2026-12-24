@@ -1,7 +1,7 @@
 # Testing
 
 - **Issues:** #49–#53, #66
-- **Date:** 23 December 2026, and 24 December for the [faster admin panel](#faster-admin-panel)
+- **Date:** 23 December 2026, and 24 December for the [faster admin panel](#faster-admin-panel) and the [new header, login and home page](#new-header-login-and-home-page)
 
 Tested on a production build (`next build`, `next start`) on a local computer, with a separate test database.
 
@@ -44,17 +44,34 @@ Tested on 24 December 2026 in Chrome only, on a production build with a local te
 | Keyboard        | Tab through the options page, tick and add a category, save prices with Enter                                                                                                        | Focus is never behind the bar    |
 | Admin security  | The four new admin requests (add categories, copy, save prices, show car) sent again as an ordinary user and logged out. Showing a car without pictures, with a request sent by hand | All refused, and nothing changed |
 
+### New header, login and home page
+
+Tested on 24 December 2026 in Chrome only, on a production build with a local test database. Firefox and WebKit were not run again.
+
+| Test             | How                                                                                                                      | Result                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Automated tests  | Vitest, 230 tests including the database tests                                                                           | All pass                                                                                   |
+| Whole flow       | Colour and interior on the home page, configurator, Save, register, save, saved configurations, log out                  | The choices are kept all the way, no console errors                                        |
+| Header menus     | Escape, press outside, moving on with Tab, choosing a link, log out, at 375 and 1280 px                                  | Work, and focus goes back to the button after Escape                                       |
+| Accessibility    | axe-core on home, login, register, form errors, the kept car, open menus, account and brand page at 320, 375 and 1440 px | 0 violations                                                                               |
+| Responsive       | The same pages, also with WCAG text spacing. The header as admin at 768, 820 and 1024 px                                 | No sideways scrolling, and the header stays on one line                                    |
+| Other catalogues | Home page with two brands, one brand with two cars, no colour pictures and no cars                                       | Shows the right parts                                                                      |
+| Slow connection  | Login form sent before the page's scripts have loaded                                                                    | The password never ends up in the address                                                  |
+| Lighthouse       | Performance on mobile and desktop                                                                                        | Home 93 and 100, login 96 and 100. The old home page got 94 on mobile on the same computer |
+
 ## Problems found and fixed
 
-| Problem                                                                                                                                                                                                     | Fix                                                             |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| After configuring a car and then opening a saved one, single-choice options could not be changed. Next.js keeps the previous page hidden in the document, so the two pages' radio buttons became one group. | Each configurator has its own group name (`single-choice.tsx`)  |
-| The header was wider than the screen on phones when logged in                                                                                                                                               | Log out is on the account page on phones, and the menu can wrap |
-| The price bar was too wide at 320 px with extra text spacing                                                                                                                                                | The bar can wrap                                                |
-| Option groups had no `legend`, and the error summary had a name but no role                                                                                                                                 | Added both                                                      |
-| A quick option without a colour field could not be added                                                                                                                                                    | The hidden colour value is always sent (`quick-option.tsx`)     |
-| Focus could go to the previous car's page, which Next.js keeps hidden in the document                                                                                                                       | Ids on the admin pages have the car in them                     |
-| Two links next to each other went to the same page in the configurator                                                                                                                                      | The brand bar is no longer a link                               |
+| Problem                                                                                                                                                                                                     | Fix                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| After configuring a car and then opening a saved one, single-choice options could not be changed. Next.js keeps the previous page hidden in the document, so the two pages' radio buttons became one group. | Each configurator has its own group name (`single-choice.tsx`) |
+| The header was wider than the screen on phones when logged in                                                                                                                                               | On phones every link is now behind one Menu button             |
+| The price bar was too wide at 320 px with extra text spacing                                                                                                                                                | The bar can wrap                                               |
+| Option groups had no `legend`, and the error summary had a name but no role                                                                                                                                 | Added both                                                     |
+| A quick option without a colour field could not be added                                                                                                                                                    | The hidden colour value is always sent (`quick-option.tsx`)    |
+| Focus could go to the previous car's page, which Next.js keeps hidden in the document                                                                                                                       | Ids on the admin pages have the car in them                    |
+| The Show button in the password field was 3 px too low                                                                                                                                                      | It fills the height of the field (`password-field.tsx`)        |
+| Sent before the scripts had loaded, the login form put the password in the address                                                                                                                          | Both forms use `method="post"`                                 |
+| Two links next to each other went to the same page in the configurator                                                                                                                                      | The brand bar is no longer a link                              |
 
 ## Left to do by hand
 

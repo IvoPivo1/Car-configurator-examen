@@ -8,9 +8,10 @@ A car configurator that car companies run themselves. In the admin panel they ad
 
 **Customers**
 
+- Try the colour and the interior right on the home page, with the price. The choices follow along to the configurator.
 - Choose a car and go through one step per option category, with the car picture and total price updating as they choose.
 - Register and log in (email and password).
-- Save a configuration with a name, then find it under **Account → Saved configurations** to change or delete it. Visitors who are not logged in can press Save too: their choices are kept while they log in.
+- Save a configuration with a name, then find it under **Saved configurations** in the header to change or delete it. Visitors who are not logged in can press Save too: their choices are kept while they log in, and the login page shows the car.
 
 **Admins** (`/admin`)
 
