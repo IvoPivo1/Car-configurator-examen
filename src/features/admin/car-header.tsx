@@ -5,7 +5,7 @@ import type { AdminBrand, AdminCar } from "@/lib/catalog-types";
 
 import { Visibility } from "./visibility";
 
-/** Car name, status and the links between the two edit pages. */
+/** Car name, status and the links between the car's pages. */
 export function CarHeader({
   brand,
   car,
@@ -13,12 +13,13 @@ export function CarHeader({
 }: {
   brand: AdminBrand;
   car: AdminCar;
-  current: "options" | "details";
+  current: "options" | "details" | "preview";
 }) {
   const base = `/admin/cars/${brand.slug}/${car.slug}`;
   const tabs = [
     { key: "options", href: base, label: "Options and prices" },
     { key: "details", href: `${base}/details`, label: "Car details" },
+    { key: "preview", href: `${base}/preview`, label: "Preview" },
   ];
   const carName = `${brand.name} ${car.name}`;
   const visible = brand.published && car.published;

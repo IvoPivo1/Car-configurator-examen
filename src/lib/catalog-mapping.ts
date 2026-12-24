@@ -67,17 +67,15 @@ export function toCatalogModel(model: ModelDocument): CatalogModel {
   };
 }
 
-/**
- * A model as customers see it. A category the admin has just added has no options
- * yet, so customers skip it.
- */
-export function toCustomerModel(model: ModelDocument): CatalogModel {
-  const catalogModel = toCatalogModel(model);
-  return {
-    ...catalogModel,
-    optionCategories: catalogModel.optionCategories.filter((c) => c.options.length > 0),
-  };
-}
+/** A category the admin has just added has no options yet, so customers skip it. */
+export const withoutEmptyCategories = (model: CatalogModel): CatalogModel => ({
+  ...model,
+  optionCategories: model.optionCategories.filter((c) => c.options.length > 0),
+});
+
+/** A model as customers see it. */
+export const toCustomerModel = (model: ModelDocument): CatalogModel =>
+  withoutEmptyCategories(toCatalogModel(model));
 
 export function toAdminCar(model: ModelDocument): AdminCar {
   return { ...toCatalogModel(model), published: model.published };

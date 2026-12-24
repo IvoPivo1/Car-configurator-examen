@@ -15,7 +15,7 @@ export default async function NewBrandPage() {
     <>
       <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Add brand</h1>
       <p className="mt-3 mb-10 max-w-xl text-muted">
-        A brand has its own logo and colours. After saving it, add its cars.
+        A brand has its own logo and colours. After saving it, you add its first car.
       </p>
       <BrandForm />
     </>
