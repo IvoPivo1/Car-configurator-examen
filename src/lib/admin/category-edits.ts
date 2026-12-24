@@ -2,6 +2,8 @@ import { ObjectId } from "mongodb";
 
 import type { Option, OptionCategory } from "@/lib/validation/catalog";
 
+import { sameName } from "./names";
+
 /*
  * The changes the admin panel makes to a car's option categories, as pure functions:
  * they take the current list and return a new one, so they are easy to test. The
@@ -40,8 +42,6 @@ function placeAt<T extends { order: number }>(list: T[], item: T, position: numb
 
 const renumber = <T extends { order: number }>(list: T[]) =>
   list.map((entry, order) => ({ ...entry, order }));
-
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Keeps the default rules: a single-choice category has at most one default, and a
