@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" role="img" aria-label="Drawing of the inside of a car">
+<!-- Used for cars that have no pictures of their own yet (src/lib/admin/readiness.ts). -->
+<g fill="#f4f4f5" stroke="#8a8d95" stroke-width="3" stroke-dasharray="9 7" stroke-linejoin="round">
+<path d="M60 70 Q300 20 540 70 L540 104 Q300 62 60 104 Z"/>
+<rect x="320" y="112" width="150" height="58" rx="8"/>
+<rect x="86" y="196" width="168" height="60" rx="16"/><rect x="346" y="196" width="168" height="60" rx="16"/>
+</g>
+<circle cx="190" cy="142" r="44" fill="none" stroke="#8a8d95" stroke-width="9"/>
+<circle cx="190" cy="142" r="12" fill="#8a8d95"/>
+</svg>
