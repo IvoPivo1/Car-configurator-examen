@@ -62,7 +62,9 @@ export default async function PreviewPage({ params }: Props) {
         )}
         <div className="mt-5">
           {blocked && !car.published ? (
-            <p className="text-sm">You can show the car to customers when nothing is needed.</p>
+            <p className="text-sm">
+              You can show the car to customers when nothing is marked “Needed”.
+            </p>
           ) : (
             <PublishButton car={ref} published={car.published} />
           )}

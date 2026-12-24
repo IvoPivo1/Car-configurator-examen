@@ -18,8 +18,8 @@ export type CopySource = {
     id: string;
     name: string;
     optionCount: number;
-    /** This car already has a category with this name. */
-    exists: boolean;
+    /** How many of them this car doesn't have yet. */
+    newCount: number;
   }[];
 };
 
@@ -71,16 +71,14 @@ export function CopyDialog({ car, sources }: { car: CarRef; sources: CopySource[
                 <fieldset key={source.ref}>
                   <legend className="text-sm font-medium">What to copy</legend>
                   <div className="mt-3 grid gap-3">
-                    {source.categories.map(({ id, name, optionCount, exists }) => (
+                    {source.categories.map(({ id, name, optionCount, newCount }) => (
                       <ChoiceField
                         key={id}
                         label={name}
                         name="category"
                         value={id}
                         defaultChecked
-                        hint={`${optionCount} ${optionCount === 1 ? "option" : "options"}${
-                          exists ? ". Only the ones this car doesn't have are added." : ""
-                        }`}
+                        hint={copyHint(optionCount, newCount)}
                       />
                     ))}
                   </div>
@@ -92,4 +90,11 @@ export function CopyDialog({ car, sources }: { car: CarRef; sources: CopySource[
       )}
     </>
   );
+}
+
+/** Options this car already has are left as they are, so say how many will be added. */
+function copyHint(count: number, newCount: number): string {
+  if (newCount === 0) return "This car already has all of these options";
+  const options = `${count} ${count === 1 ? "option" : "options"}`;
+  return newCount === count ? options : `${options}, ${newCount} new for this car`;
 }

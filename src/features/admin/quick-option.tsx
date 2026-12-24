@@ -87,7 +87,7 @@ export function QuickOption({ car, category }: { car: CarRef; category: CatalogC
       )}
       <form
         aria-label={`Add an option to ${category.name}`}
-        className="flex flex-wrap items-start gap-x-3 gap-y-4"
+        className="flex flex-wrap items-start gap-x-2 gap-y-4 sm:gap-x-3"
         onSubmit={(event) => {
           event.preventDefault();
           if (pending) return;
@@ -96,7 +96,7 @@ export function QuickOption({ car, category }: { car: CarRef; category: CatalogC
           startTransition(() => add(formData));
         }}
       >
-        <div className="min-w-44 flex-1">
+        <div className="min-w-full flex-1 sm:min-w-44">
           <TextField
             ref={nameRef}
             label="New option"
@@ -109,7 +109,8 @@ export function QuickOption({ car, category }: { car: CarRef; category: CatalogC
             error={errors.name}
           />
         </div>
-        <div className="w-32">
+        {/* Narrow enough to keep the price, colour and button on one row at 320 px. */}
+        <div className="w-[5.5rem] min-[360px]:w-32">
           <TextField
             ref={priceRef}
             label="Price in kr"
@@ -137,13 +138,13 @@ export function QuickOption({ car, category }: { car: CarRef; category: CatalogC
               onChange={(event) => setColour(event.target.value)}
               className="mt-1.5 block h-11 w-14 cursor-pointer rounded-lg border border-muted bg-background p-1"
             />
-            {/* A colour field always has a value, so this one says if a colour was chosen. */}
-            <input type="hidden" name="colour" value={colour} />
           </div>
         )}
+        {/* A colour field always has a value, so this one says if a colour was chosen. */}
+        <input type="hidden" name="colour" value={colour} />
         <input type="hidden" name="position" value={category.options.length + 1} />
         <Button type="submit" aria-disabled={pending} className="mt-[1.625rem]">
-          {pending ? "Adding…" : "Add"}
+          Add
         </Button>
       </form>
       <p role="alert" className="mt-3 text-sm font-medium text-error empty:hidden">

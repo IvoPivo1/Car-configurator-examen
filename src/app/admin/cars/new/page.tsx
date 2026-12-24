@@ -19,7 +19,7 @@ export default async function NewCarPage({ searchParams }: PageProps<"/admin/car
     <>
       <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Add car</h1>
       <p className="mt-3 mb-10 max-w-xl text-muted">
-        {brand?.cars.length === 0 && `${brand.name} is saved. Now add its first car. `}
+        {brand?.cars.length === 0 && `This is the first car for ${brand.name}. `}
         Only a name and a price are needed to start. After that you choose what customers can
         change. The car stays hidden until you show it.
       </p>

@@ -32,6 +32,7 @@ export function AddCategories({
   stepCount: number;
   children: ReactNode;
 }) {
+  const { brand, model } = car;
   const formId = useId();
   const [ticked, setTicked] = useState<string[]>(() =>
     stepCount === 0 ? suggestions.filter((s) => s.starter).map((s) => s.name) : [],
@@ -42,9 +43,9 @@ export function AddCategories({
   const firstNewStep = useRef<number>(null);
   useEffect(() => {
     if (firstNewStep.current === null || stepCount < firstNewStep.current) return;
-    document.getElementById(categoryHeadingId(firstNewStep.current))?.focus();
+    document.getElementById(categoryHeadingId({ brand, model }, firstNewStep.current))?.focus();
     firstNewStep.current = null;
-  }, [stepCount]);
+  }, [brand, model, stepCount]);
 
   const [state, add, pending] = useActionState(
     async (previous: ActionState, formData: FormData) => {

@@ -34,6 +34,8 @@ export default async function EditOptionsPage({ params }: Props) {
   const categories = car.optionCategories;
   const stepCount = categories.length;
   const ref = { brand: brand.slug, model: car.slug };
+  // With the car in it, because Next.js keeps the previous page hidden in the document.
+  const addId = `add-categories-${ref.brand}-${ref.model}`;
   const prices = Object.fromEntries(
     categories.flatMap((category) => category.options.map((option) => [option.id, option.price])),
   );
@@ -49,7 +51,7 @@ export default async function EditOptionsPage({ params }: Props) {
           </p>
         </div>
         {stepCount > 0 && (
-          <ButtonLink href="#add-categories" variant="secondary">
+          <ButtonLink href={`#${addId}`} variant="secondary">
             Add category
           </ButtonLink>
         )}
@@ -74,11 +76,11 @@ export default async function EditOptionsPage({ params }: Props) {
       )}
 
       <section
-        id="add-categories"
-        aria-labelledby="add-categories-title"
+        id={addId}
+        aria-labelledby={`${addId}-title`}
         className="mt-8 scroll-mt-8 rounded-2xl bg-stage p-5 sm:p-6"
       >
-        <h3 id="add-categories-title" className="text-xl font-semibold tracking-[-0.02em]">
+        <h3 id={`${addId}-title`} className="text-xl font-semibold tracking-[-0.02em]">
           {stepCount > 0 ? "Add more categories" : "Start with these categories"}
         </h3>
         <div className="mt-2">
@@ -110,12 +112,11 @@ function copySources(brands: AdminBrand[], brandSlug: string, car: AdminCar): Co
         name: `${brand.name} ${other.name}`,
         categories: other.optionCategories
           .filter((category) => category.options.length > 0)
-          .map(({ id, name, options }) => ({
-            id,
-            name,
-            optionCount: options.length,
-            exists: car.optionCategories.some((own) => sameName(own.name, name)),
-          })),
+          .map(({ id, name, options }) => {
+            const own = car.optionCategories.find((c) => sameName(c.name, name))?.options ?? [];
+            const added = options.filter((o) => !own.some((mine) => sameName(mine.name, o.name)));
+            return { id, name, optionCount: options.length, newCount: added.length };
+          }),
       }))
       .filter((source) => source.categories.length > 0),
   );

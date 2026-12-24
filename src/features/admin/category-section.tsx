@@ -19,7 +19,7 @@ export function CategorySection({
   step: number;
   stepCount: number;
 }) {
-  const headingId = categoryHeadingId(step);
+  const headingId = categoryHeadingId(car, step);
 
   return (
     <section aria-labelledby={headingId} className="rounded-2xl border border-line">
