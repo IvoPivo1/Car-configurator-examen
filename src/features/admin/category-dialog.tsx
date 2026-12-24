@@ -35,10 +35,10 @@ export function CategoryDialog({
         onClick={() => setOpen(true)}
         aria-label={category && `Edit category ${category.name}`}
       >
-        {category ? "Edit category" : "Add category"}
+        {category ? "Edit category" : "Write your own"}
       </Button>
       {open && (
-        <Dialog title={category ? `Edit ${category.name}` : "Add category"} onClose={close}>
+        <Dialog title={category ? `Edit ${category.name}` : "Your own category"} onClose={close}>
           <CategoryForm
             car={car}
             step={step}
