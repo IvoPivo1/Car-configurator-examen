@@ -45,13 +45,22 @@ export default async function AdminPage() {
               </h2>
               <Visibility visible={brand.published} />
             </div>
-            <ButtonLink
-              href={`/admin/brands/${brand.slug}`}
-              variant="secondary"
-              aria-label={`Edit brand ${brand.name}`}
-            >
-              Edit brand
-            </ButtonLink>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink
+                href={`/admin/cars/new?brand=${brand.slug}`}
+                variant="secondary"
+                aria-label={`Add car to ${brand.name}`}
+              >
+                Add car
+              </ButtonLink>
+              <ButtonLink
+                href={`/admin/brands/${brand.slug}`}
+                variant="secondary"
+                aria-label={`Edit brand ${brand.name}`}
+              >
+                Edit brand
+              </ButtonLink>
+            </div>
           </div>
           {brand.cars.length > 0 ? (
             <ul className="mt-4 border-t border-line">

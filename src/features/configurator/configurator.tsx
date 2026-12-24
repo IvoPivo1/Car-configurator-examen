@@ -28,10 +28,13 @@ export function Configurator({
   brandName,
   model,
   saved,
+  preview = false,
 }: {
   brandName: string;
   model: CatalogModel;
   saved?: OpenConfiguration & { selections: Selections };
+  /** For the admin panel: nothing can be saved, because the car can still be hidden. */
+  preview?: boolean;
 }) {
   return (
     // A new store for each car and each saved configuration, also when the same page shows another.
@@ -44,6 +47,7 @@ export function Configurator({
         brandName={brandName}
         model={model}
         saved={saved && { id: saved.id, name: saved.name }}
+        preview={preview}
       />
     </ConfiguratorProvider>
   );
@@ -53,10 +57,12 @@ function Steps({
   brandName,
   model,
   saved,
+  preview,
 }: {
   brandName: string;
   model: CatalogModel;
   saved?: OpenConfiguration;
+  preview: boolean;
 }) {
   const categories = model.optionCategories;
   const summaryStep = categories.length;
@@ -143,6 +149,7 @@ function Steps({
           <Summary
             carName={carName}
             saved={saved}
+            preview={preview}
             saveOpen={saveOpen}
             onSaveOpenChange={setSaveOpen}
           />

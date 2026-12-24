@@ -3,11 +3,13 @@
 import type { ReactNode } from "react";
 
 import { ChoiceField, SelectField, TextField } from "@/components/ui/field";
+import { isStandIn } from "@/lib/admin/readiness";
 import type { AdminCar } from "@/lib/catalog-types";
 
 import { saveCarAction } from "./actions";
 import { AdminForm } from "./admin-form";
 import { ImageField } from "./image-field";
+import { NameAndAddress } from "./name-and-address";
 
 /** Form for a new car, or for an existing one when `car` is given. */
 export function CarForm({
@@ -32,13 +34,11 @@ export function CarForm({
         <div className="grid gap-12">
           <Group title="About the car">
             <div className="grid gap-5 sm:grid-cols-2">
-              <TextField
-                label="Name"
-                name="name"
-                required
-                maxLength={60}
-                defaultValue={car?.name}
-                error={errors.name}
+              <NameAndAddress
+                name={car?.name}
+                slug={car?.slug}
+                hint="The last part of the link to the car. Small letters, numbers and dashes."
+                errors={errors}
               />
               <SelectField label="Brand" name="brand" defaultValue={brandSlug} error={errors.brand}>
                 {brands.map((brand) => (
@@ -54,17 +54,6 @@ export function CarForm({
                 defaultValue={car?.tagline}
                 error={errors.tagline}
                 hint="Shown under the name, for example Electric SUV."
-              />
-              <TextField
-                label="Web address"
-                name="slug"
-                required
-                maxLength={60}
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                title="Small letters, numbers and dashes"
-                defaultValue={car?.slug}
-                error={errors.slug}
-                hint="The last part of the link to the car. Small letters, numbers and dashes."
               />
               <TextField
                 label="Price without options in kr"
@@ -90,7 +79,7 @@ export function CarForm({
                 error={errors.range}
               />
               <TextField
-                label="0â€“100 km/h"
+                label="0–100 km/h"
                 name="acceleration"
                 maxLength={40}
                 defaultValue={car?.specs.acceleration}
@@ -118,38 +107,34 @@ export function CarForm({
 
           <Group
             title="Pictures"
-            text="Use the same size and angle for the outside picture here and in the options."
+            text="You can add these later. Until then the car stays hidden and gets a simple drawing. Use the same size and angle for the outside picture here and in the options."
           >
             <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2">
               <ImageField
                 label="Outside"
                 name="exterior"
-                required
-                currentSrc={car?.images.exterior}
+                currentSrc={ownPicture(car?.images.exterior)}
                 error={errors.exterior}
               />
               <ImageField
                 label="Inside"
                 name="interior"
-                required
-                currentSrc={car?.images.interior}
+                currentSrc={ownPicture(car?.images.interior)}
                 error={errors.interior}
               />
               <ImageField
                 label="Picture in the car list"
                 name="main"
-                required
-                currentSrc={car?.images.main.src}
+                currentSrc={ownPicture(car?.images.main.src)}
                 error={errors.main}
               />
               <TextField
                 label="Describe the picture in the car list"
                 name="mainAlt"
-                required
                 maxLength={200}
-                defaultValue={car?.images.main.alt}
+                defaultValue={ownPicture(car?.images.main.src) && car?.images.main.alt}
                 error={errors.mainAlt}
-                hint="Read aloud to people who can't see the picture."
+                hint="Needed when there is a picture. Read aloud to people who can't see it."
               />
             </div>
           </Group>
@@ -159,7 +144,7 @@ export function CarForm({
               label="Show this car to customers"
               name="published"
               defaultChecked={car?.published}
-              hint="Leave this off until the options are ready. Customers only see it when its brand is shown too."
+              hint="Leave this off until the pictures and options are ready. Customers only see it when its brand is shown too."
             />
           </Group>
         </div>
@@ -167,6 +152,9 @@ export function CarForm({
     </AdminForm>
   );
 }
+
+/** The car's own picture. A stand-in drawing counts as no picture yet. */
+const ownPicture = (src: string | undefined) => (src && !isStandIn(src) ? src : undefined);
 
 function Group({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
   return (

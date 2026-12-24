@@ -2,6 +2,9 @@ import { ObjectId } from "mongodb";
 
 import type { Option, OptionCategory } from "@/lib/validation/catalog";
 
+import { sameName } from "./names";
+import { categorySuggestions, unusedCategorySuggestions } from "./suggestions";
+
 /*
  * The changes the admin panel makes to a car's option categories, as pure functions:
  * they take the current list and return a new one, so they are easy to test. The
@@ -40,8 +43,6 @@ function placeAt<T extends { order: number }>(list: T[], item: T, position: numb
 
 const renumber = <T extends { order: number }>(list: T[]) =>
   list.map((entry, order) => ({ ...entry, order }));
-
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
  * Keeps the default rules: a single-choice category has at most one default, and a
@@ -164,4 +165,104 @@ export function deleteOption(
 
   const updated = withValidDefaults({ ...category, options: renumber(remaining) });
   return { ok: true, categories: categories.map((c) => (c === category ? updated : c)) };
+}
+
+const nothingChosen = () => fail("Choose at least one category.");
+
+/** Adds ready-made categories, without options, after the ones the car has. */
+export function addSuggestedCategories(categories: OptionCategory[], names: string[]): EditResult {
+  if (names.length === 0) return nothingChosen();
+  if (names.some((name) => !categorySuggestions.some((s) => s.name === name))) {
+    return fail("One of these categories isn't on the list. Reload the page.");
+  }
+
+  // One the car already has is skipped: someone else may just have added it.
+  const added = unusedCategorySuggestions(categories)
+    .filter((suggestion) => names.includes(suggestion.name))
+    .map(({ name, selection, required, view }) => ({
+      _id: new ObjectId(),
+      name,
+      selection,
+      required,
+      view,
+      order: 0,
+      options: [],
+    }));
+  return { ok: true, categories: renumber([...[...categories].sort(byOrder), ...added]) };
+}
+
+/** An option for another car. Its pictures stay behind, because they only fit the car they show. */
+const copyOption = ({ name, detail, price, colour, isDefault }: Option): Option => ({
+  _id: new ObjectId(),
+  name,
+  detail,
+  price,
+  ...(colour && { colour }),
+  isDefault,
+  order: 0,
+});
+
+/**
+ * Copies categories from another car. If this car has a category with the same name, only the
+ * options it lacks are added: its rules, prices and what is chosen from the start stay as they are.
+ */
+export function copyCategories(
+  categories: OptionCategory[],
+  source: OptionCategory[],
+  categoryIds: string[],
+): EditResult {
+  if (categoryIds.length === 0) return nothingChosen();
+  const chosen = [...source]
+    .sort(byOrder)
+    .filter((category) => categoryIds.includes(category._id.toHexString()));
+  if (chosen.length !== new Set(categoryIds).size) {
+    return fail("One of these categories no longer exists on the other car. Reload the page.");
+  }
+
+  const result = [...categories].sort(byOrder);
+  for (const from of chosen) {
+    const copied = [...from.options].sort(byOrder).map(copyOption);
+    const index = result.findIndex((category) => sameName(category.name, from.name));
+    const own = result[index];
+
+    if (!own) {
+      const { name, selection, required, view } = from;
+      result.push({
+        _id: new ObjectId(),
+        name,
+        selection,
+        required,
+        view,
+        order: 0,
+        options: renumber(copied),
+      });
+      continue;
+    }
+
+    const options = [...own.options].sort(byOrder);
+    const missing = copied
+      .filter((option) => !options.some((o) => sameName(o.name, option.name)))
+      .map((option) => ({ ...option, isDefault: option.isDefault && options.length === 0 }));
+    result[index] = withValidDefaults({ ...own, options: renumber([...options, ...missing]) });
+  }
+  return { ok: true, categories: renumber(result) };
+}
+
+/** Changes the prices of the options with these ids. All of them, or none if one is gone. */
+export function savePrices(
+  categories: OptionCategory[],
+  prices: Record<string, number>,
+): EditResult {
+  const left = new Map(Object.entries(prices));
+  const changed = categories.map((category) => ({
+    ...category,
+    options: category.options.map((option) => {
+      const id = option._id.toHexString();
+      const price = left.get(id);
+      left.delete(id);
+      return price === undefined ? option : { ...option, price };
+    }),
+  }));
+  if (left.size > 0) return fail("One of these options no longer exists. Reload the page.");
+  return { ok: true, categories: changed };
 }

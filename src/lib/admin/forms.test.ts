@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { fieldErrors } from "@/lib/validation/field-errors";
+
 import {
   brandFormSchema,
   carFormSchema,
   categoryFormSchema,
+  copyFormSchema,
   formValues,
   optionFormSchema,
+  pricesFormSchema,
 } from "./forms";
 
 function form(values: Record<string, string>) {
@@ -114,10 +118,13 @@ describe("carFormSchema", () => {
     ["slug", ""],
     ["basePrice", ""],
     ["seats", "12"],
-    ["mainAlt", " "],
   ])("rejects %s %j", (field, value) => {
     const result = carFormSchema.safeParse(form({ ...base, [field]: value }));
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
+  });
+
+  it("allows an empty picture description, for a car without a picture yet", () => {
+    expect(carFormSchema.parse(form({ ...base, mainAlt: " " })).mainAlt).toBe("");
   });
 });
 
@@ -152,5 +159,44 @@ describe("brandFormSchema", () => {
   it("reports a colour that isn't a hex code once, without a contrast error", () => {
     const result = brandFormSchema.safeParse(form({ ...base, primary: "green" }));
     expect(result.error?.issues).toHaveLength(1);
+  });
+});
+
+describe("pricesFormSchema", () => {
+  const a = "0123456789abcdef01234567";
+  const b = "76543210fedcba9876543210";
+
+  it("turns text prices into numbers by option id", () => {
+    expect(pricesFormSchema.parse({ [a]: "0", [b]: " 12500 " })).toEqual({ [a]: 0, [b]: 12500 });
+  });
+
+  it("puts the error on the option, and an empty price is never 0", () => {
+    const result = pricesFormSchema.safeParse({ [a]: "", [b]: "-5" });
+    expect(result.error && fieldErrors(result.error)).toEqual({
+      [a]: "Enter a price in whole kroner",
+      [b]: "The price can't be negative",
+    });
+  });
+
+  it("refuses keys that aren't option ids", () => {
+    expect(pricesFormSchema.safeParse({ $set: "1" }).success).toBe(false);
+  });
+});
+
+describe("copyFormSchema", () => {
+  const id = "0123456789abcdef01234567";
+
+  it("splits the car into its brand and model", () => {
+    expect(copyFormSchema.parse({ car: "nordvik/fjord", categoryIds: [id] })).toEqual({
+      car: { brand: "nordvik", model: "fjord" },
+      categoryIds: [id],
+    });
+  });
+
+  it("refuses anything that isn't a car or a category id", () => {
+    expect(copyFormSchema.safeParse({ car: "nordvik", categoryIds: [id] }).success).toBe(false);
+    expect(copyFormSchema.safeParse({ car: "a/b/c", categoryIds: [id] }).success).toBe(false);
+    expect(copyFormSchema.safeParse({ car: "a/b", categoryIds: ["x"] }).success).toBe(false);
+    expect(copyFormSchema.safeParse({ car: null, categoryIds: [] }).success).toBe(false);
   });
 });

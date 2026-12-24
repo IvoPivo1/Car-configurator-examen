@@ -7,6 +7,7 @@ import { saveBrandAction } from "./actions";
 import { AdminForm } from "./admin-form";
 import { ColourField } from "./colour-field";
 import { ImageField } from "./image-field";
+import { NameAndAddress } from "./name-and-address";
 
 const colours = [
   {
@@ -33,24 +34,11 @@ export function BrandForm({ brand }: { brand?: AdminBrand }) {
           <fieldset className="min-w-0">
             <legend className="text-xl font-semibold tracking-[-0.02em]">About the brand</legend>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <TextField
-                label="Name"
-                name="name"
-                required
-                maxLength={60}
-                defaultValue={brand?.name}
-                error={errors.name}
-              />
-              <TextField
-                label="Web address"
-                name="slug"
-                required
-                maxLength={60}
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                title="Small letters, numbers and dashes"
-                defaultValue={brand?.slug}
+              <NameAndAddress
+                name={brand?.name}
+                slug={brand?.slug}
                 hint="The first part of the link to its cars. Small letters, numbers and dashes."
-                error={errors.slug}
+                errors={errors}
               />
               <div className="sm:col-span-2">
                 <TextField

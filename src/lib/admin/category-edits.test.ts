@@ -4,10 +4,13 @@ import { describe, expect, it } from "vitest";
 import { optionCategorySchema, type Option, type OptionCategory } from "@/lib/validation/catalog";
 
 import {
+  addSuggestedCategories,
+  copyCategories,
   deleteCategory,
   deleteOption,
   saveCategory,
   saveOption,
+  savePrices,
   type EditResult,
   type OptionFields,
 } from "./category-edits";
@@ -224,5 +227,125 @@ describe("deleteOption", () => {
   it("fails for an option that is gone", () => {
     const colour = paint();
     expect(deleteOption([colour], id(colour), new ObjectId().toHexString()).ok).toBe(false);
+  });
+});
+
+const names = (list: { name: string }[]) => list.map((item) => item.name);
+
+describe("addSuggestedCategories", () => {
+  it("adds the chosen categories after the others, with their rules and no options", () => {
+    const car = [paint()];
+    const result = categoriesOf(addSuggestedCategories(car, ["Extras", "Wheels"]));
+    expect(names(result)).toEqual(["Colour", "Wheels", "Extras"]);
+    expect(result.map((c) => c.order)).toEqual([0, 1, 2]);
+    expect(result[1]).toMatchObject({
+      selection: "single",
+      required: true,
+      view: "exterior",
+      options: [],
+    });
+    expect(result[2]).toMatchObject({ selection: "multiple", required: false, view: "none" });
+    expect(result[0]).toEqual(car[0]);
+  });
+
+  it("skips what the car already has, also under another name", () => {
+    const rims = { ...paint(), name: "Rims" };
+    const result = categoriesOf(addSuggestedCategories([rims], ["Wheels", "Interior"]));
+    expect(names(result)).toEqual(["Rims", "Interior"]);
+  });
+
+  it("refuses an empty choice and names that aren't on the list", () => {
+    expect(addSuggestedCategories([], [])).toMatchObject({
+      ok: false,
+      message: "Choose at least one category.",
+    });
+    expect(addSuggestedCategories([], ["Wheels", "<script>"])).toMatchObject({ ok: false });
+  });
+});
+
+describe("copyCategories", () => {
+  it("copies names, rules, prices and colours, but no ids or pictures", () => {
+    const colours = paint();
+    colours.options[1]!.image = { src: "/swatch.png", alt: "" };
+    const source = [colours, extras()];
+    const before = structuredClone(names(source));
+
+    const result = categoriesOf(copyCategories([], source, source.map(id)));
+    expect(names(result)).toEqual(["Colour", "Extras"]);
+    expect(names(source)).toEqual(before);
+    expect(result[0]).toMatchObject({ selection: "single", required: true, view: "exterior" });
+
+    const [white, green] = result[0]!.options;
+    expect(white).toMatchObject({ name: "White", colour: "#FFFFFF", isDefault: true });
+    expect(green).toMatchObject({ name: "Green", price: 12000 });
+    expect(green).not.toHaveProperty("layer");
+    expect(green).not.toHaveProperty("image");
+
+    const oldIds = source.flatMap((c) => [id(c), ...c.options.map(id)]);
+    for (const c of result) {
+      expect(oldIds).not.toContain(id(c));
+      for (const o of c.options) expect(oldIds).not.toContain(id(o));
+    }
+  });
+
+  it("copies only the chosen categories", () => {
+    const source = [paint(), extras()];
+    const result = categoriesOf(copyCategories([], source, [id(source[1]!)]));
+    expect(names(result)).toEqual(["Extras"]);
+  });
+
+  it("fills a category that was added but is still empty", () => {
+    const empty = categoriesOf(addSuggestedCategories([], ["Colour", "Wheels"]));
+    const source = [paint()];
+    const result = categoriesOf(copyCategories(empty, source, source.map(id)));
+    expect(names(result)).toEqual(["Colour", "Wheels"]);
+    expect(id(result[0]!)).toBe(id(empty[0]!));
+    expect(names(result[0]!.options)).toEqual(["White", "Green"]);
+    expect(result[0]!.options.map((o) => o.isDefault)).toEqual([true, false]);
+  });
+
+  it("adds only the options that are missing, and keeps the car's own prices and default", () => {
+    const own: OptionCategory = {
+      ...paint(),
+      required: false,
+      options: [option("green", 0, { price: 500 }), option("Red", 1)],
+    };
+    const source = [paint()];
+    const result = categoriesOf(copyCategories([own], source, source.map(id)));
+    expect(names(result[0]!.options)).toEqual(["green", "Red", "White"]);
+    expect(result[0]!.options.map((o) => o.price)).toEqual([500, 0, 0]);
+    // White is chosen from the start on the other car, but this car already had its own rule.
+    expect(result[0]!.options.map((o) => o.isDefault)).toEqual([false, false, false]);
+    expect(result[0]!.options.map((o) => o.order)).toEqual([0, 1, 2]);
+  });
+
+  it("refuses an empty choice and categories that are gone", () => {
+    expect(copyCategories([], [paint()], [])).toMatchObject({
+      ok: false,
+      message: "Choose at least one category.",
+    });
+    expect(copyCategories([], [paint()], [new ObjectId().toHexString()])).toMatchObject({
+      ok: false,
+    });
+  });
+});
+
+describe("savePrices", () => {
+  it("changes the given prices in several categories and nothing else", () => {
+    const car = [paint(), extras()];
+    const green = car[0]!.options[1]!;
+    const towBar = car[1]!.options[0]!;
+    const result = categoriesOf(savePrices(car, { [id(green)]: 15000, [id(towBar)]: 9900 }));
+    expect(result.flatMap((c) => c.options.map((o) => o.price))).toEqual([0, 15000, 9900, 0]);
+    expect(result[0]!.options[1]).toEqual({ ...green, price: 15000 });
+  });
+
+  it("changes nothing if one of the options is gone", () => {
+    const car = [paint()];
+    const result = savePrices(car, {
+      [id(car[0]!.options[0]!)]: 100,
+      [new ObjectId().toHexString()]: 200,
+    });
+    expect(result).toMatchObject({ ok: false });
   });
 });

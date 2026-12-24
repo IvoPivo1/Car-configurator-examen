@@ -5,7 +5,7 @@ import type { AdminBrand, AdminCar } from "@/lib/catalog-types";
 
 import { Visibility } from "./visibility";
 
-/** Car name, status and the links between the two edit pages. */
+/** Car name, status and the links between the car's pages. */
 export function CarHeader({
   brand,
   car,
@@ -13,12 +13,13 @@ export function CarHeader({
 }: {
   brand: AdminBrand;
   car: AdminCar;
-  current: "options" | "details";
+  current: "options" | "details" | "preview";
 }) {
   const base = `/admin/cars/${brand.slug}/${car.slug}`;
   const tabs = [
     { key: "options", href: base, label: "Options and prices" },
     { key: "details", href: `${base}/details`, label: "Car details" },
+    { key: "preview", href: `${base}/preview`, label: "Preview" },
   ];
   const carName = `${brand.name} ${car.name}`;
   const visible = brand.published && car.published;
@@ -47,14 +48,14 @@ export function CarHeader({
         )}
       </div>
       <nav aria-label={carName} className="mt-8 border-b border-line">
-        <ul className="flex gap-6">
+        <ul className="flex flex-wrap gap-x-6">
           {tabs.map((tab) => (
             <li key={tab.key}>
               <Link
                 href={tab.href}
                 prefetch
                 aria-current={tab.key === current ? "page" : undefined}
-                className="-mb-px flex h-11 items-center border-b-2 border-transparent text-sm font-medium text-muted hover:text-foreground aria-[current=page]:border-brand aria-[current=page]:text-foreground"
+                className="-mb-px flex h-11 items-center whitespace-nowrap border-b-2 border-transparent text-sm font-medium text-muted hover:text-foreground aria-[current=page]:border-brand aria-[current=page]:text-foreground"
               >
                 {tab.label}
               </Link>

@@ -15,9 +15,10 @@ A car configurator that car companies run themselves. In the admin panel they ad
 **Admins** (`/admin`)
 
 - Add and change brands: name, logo and colours. The colours are checked for contrast when saved.
-- Add and change cars: name, price, specs and pictures.
-- Add option categories (one choice or several) and options with price, colour sample and a picture drawn on top of the car.
-- Show or hide brands and cars. Customers see every change straight away.
+- Add and change cars: name, price, specs and pictures. A name and a price are enough to start; the car stays hidden until its pictures are there.
+- Tick ready-made categories (colour, wheels, interior and more) or write your own, and add options with a name and a price straight in the list. Options can also have a colour sample and a picture drawn on top of the car.
+- Copy categories, options and prices from another car, and change all prices of a car with one save.
+- Try a hidden car as a customer would, with a list of what is left to do, then show it. Customers see every change straight away.
 
 ## Tech stack and why
 

@@ -32,9 +32,9 @@ export function OptionDialog({
       <Button
         variant="secondary"
         onClick={() => setOpen(true)}
-        aria-label={option ? `Edit ${option.name}` : `Add option to ${category.name}`}
+        aria-label={option ? `Edit ${option.name}` : `Add with all details to ${category.name}`}
       >
-        {option ? "Edit" : "Add option"}
+        {option ? "Edit" : "Add with all details"}
       </Button>
       {open && (
         <Dialog title={option ? `Edit ${option.name}` : `Add to ${category.name}`} onClose={close}>

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { AA_TEXT, contrastRatio, HEX_COLOUR } from "@/lib/color/contrast";
-import { selectionTypeSchema, viewSchema } from "@/lib/validation/catalog";
+import { selectionTypeSchema, slugSchema, viewSchema } from "@/lib/validation/catalog";
 
 /*
  * Turns the admin forms (FormData, so everything is text) into checked values.
@@ -72,6 +72,21 @@ export const optionFormSchema = z.object({
   position,
 });
 
+const objectIdHex = z.string().regex(/^[0-9a-f]{24}$/i);
+
+/** The prices changed in the option list, by option id. */
+export const pricesFormSchema = z.record(objectIdHex, price);
+
+/** Which categories to copy, and from which car ("brand/model"). */
+export const copyFormSchema = z.object({
+  car: z
+    .string()
+    .transform((value) => value.split("/"))
+    .pipe(z.tuple([slugSchema, slugSchema]))
+    .transform(([brand, model]) => ({ brand, model })),
+  categoryIds: z.array(objectIdHex),
+});
+
 /** The car details form. The pictures are files, so the action checks those itself. */
 export const carFormSchema = z.object({
   name: name(60),
@@ -91,7 +106,8 @@ export const carFormSchema = z.object({
       .max(9, { error: "Enter a number from 1 to 9" })
       .optional(),
   ),
-  mainAlt: text(200).min(1, { error: "Describe the picture" }),
+  /** May be empty for a car without a picture yet: see `pictureErrors`. */
+  mainAlt: text(200),
   published: checkbox,
 });
 

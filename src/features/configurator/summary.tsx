@@ -27,12 +27,15 @@ const linkStyles = "font-medium underline underline-offset-4";
 export function Summary({
   carName,
   saved,
+  preview,
   saveOpen,
   onSaveOpenChange,
 }: {
   carName: string;
   /** Given when changing a saved configuration: the button then updates it. */
   saved?: OpenConfiguration;
+  /** Leaves out the save button. */
+  preview: boolean;
   saveOpen: boolean;
   onSaveOpenChange: (open: boolean) => void;
 }) {
@@ -82,18 +85,24 @@ export function Summary({
         </div>
       </dl>
 
-      <Button
-        onClick={startSaving}
-        aria-disabled={isPending}
-        aria-describedby={!isPending && !session ? noteId : undefined}
-        className="mt-4 w-full"
-      >
-        {saved ? "Update configuration" : "Save configuration"}
-      </Button>
-      {!isPending && !session && (
-        <p id={noteId} className="mt-3 text-sm text-muted">
-          You&apos;ll log in first. Your choices are kept.
-        </p>
+      {preview ? (
+        <p className="mt-4 text-sm text-muted">Customers can save their car here.</p>
+      ) : (
+        <>
+          <Button
+            onClick={startSaving}
+            aria-disabled={isPending}
+            aria-describedby={!isPending && !session ? noteId : undefined}
+            className="mt-4 w-full"
+          >
+            {saved ? "Update configuration" : "Save configuration"}
+          </Button>
+          {!isPending && !session && (
+            <p id={noteId} className="mt-3 text-sm text-muted">
+              You&apos;ll log in first. Your choices are kept.
+            </p>
+          )}
+        </>
       )}
       {/* Always in the page, so screen readers announce the message when it appears. */}
       <p role="status" className="mt-3 text-sm empty:hidden">
@@ -111,7 +120,7 @@ export function Summary({
         {saved ? "Undo changes" : "Start over"}
       </Button>
 
-      {saveOpen && session && (
+      {saveOpen && session && !preview && (
         <SaveDialog
           title={saved ? "Update configuration" : "Save configuration"}
           saveLabel={saved ? "Update" : "Save"}
