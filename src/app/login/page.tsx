@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getSession()) redirect(next);
 
   return (
-    <AuthPage title="Log in" intro="Log in to save your car configurations and see them later.">
+    <AuthPage title="Log in" intro="Save your cars and come back to them later." next={next}>
       <LoginForm next={next} />
     </AuthPage>
   );

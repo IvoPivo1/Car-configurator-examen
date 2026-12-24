@@ -29,6 +29,12 @@ export function safeRedirectPath(value: unknown, fallback = "/"): string {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
+/** The car someone is logging in to save: they come back to its configurator with `?save=1`. */
+export function carToSave(next: string): { brand: string; model: string; path: string } | null {
+  const match = /^(\/([a-z0-9-]+)\/([a-z0-9-]+)\/configure)\?save=1$/.exec(next);
+  return match && { path: match[1], brand: match[2], model: match[3] };
+}
+
 /** The login page address that brings the user back to `returnTo` afterwards. */
 export function loginPath(returnTo: string): string {
   const next = safeRedirectPath(returnTo, "");
