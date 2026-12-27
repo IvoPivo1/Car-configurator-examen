@@ -1,7 +1,7 @@
 # Testing
 
 - **Issues:** #49–#53, #66
-- **Date:** 23 December 2026, and 24 December for the [faster admin panel](#faster-admin-panel) and the [new header, login and home page](#new-header-login-and-home-page)
+- **Date:** 23 December 2026, 24 December for the [faster admin panel](#faster-admin-panel) and the [new header, login and home page](#new-header-login-and-home-page), and 27 December for the [whole site again](#whole-site-again)
 
 Tested on a production build (`next build`, `next start`) on a local computer, with a separate test database.
 
@@ -59,6 +59,33 @@ Tested on 24 December 2026 in Chrome only, on a production build with a local te
 | Slow connection  | Login form sent before the page's scripts have loaded                                                                    | The password never ends up in the address                                                  |
 | Lighthouse       | Performance on mobile and desktop                                                                                        | Home 93 and 100, login 96 and 100. The old home page got 94 on mobile on the same computer |
 
+### Whole site again
+
+Tested on 27 December 2026 with everything above in place, on a production build on Linux with a local test database. Picture upload was not part of it.
+
+| Test            | How                                                                                                                                                                                                                                              | Result                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Automated tests | Vitest, 230 tests including the database tests                                                                                                                                                                                                   | All pass                                                                              |
+| Customer flow   | Colour and interior on the home page, configurator, Save, register with errors first, save, change, delete, header menu, log out. Chrome 159, Edge 159, Firefox 155 and WebKit 26.6, and the phone sizes iPhone 15 (WebKit) and Pixel 7 (Chrome) | Works in all six                                                                      |
+| Admin flow      | New car, suggested categories, quick option, copy from another car, preview, hidden from customers, changed price shown to customers. The same four browsers                                                                                     | Works in all four                                                                     |
+| Accessibility   | axe-core (WCAG 2.1 and 2.2 A and AA, best practice) on 22 pages and states: in Chrome at 320, 375, 640, 768, 1024 and 1440 px, in the other three at 320 and 1440 px                                                                             | 0 violations                                                                          |
+| Responsive      | The same pages and widths, also with WCAG text spacing. 640 and 320 px are the same as 200% and 400% zoom on a 1280 px screen                                                                                                                    | No sideways scrolling                                                                 |
+| Contrast        | Text on pictures, where axe can't tell: the pixels behind the letters were measured                                                                                                                                                              | Lowest 5.1:1, and 4.5:1 is needed                                                     |
+| Reading order   | Home, configurator, login, saved configurations and admin preview read with a simulated screen reader (`@guidepup/virtual-screen-reader`)                                                                                                        | Every control has a name, a role and a state. This does not replace NVDA or VoiceOver |
+
+WebKit writes a message in the console when a page is left while links are still loading in advance. Nothing on the page is affected.
+
+Lighthouse in this run:
+
+| Page                       | Performance mobile | Performance desktop | LCP mobile | LCP desktop |
+| -------------------------- | ------------------ | ------------------- | ---------- | ----------- |
+| `/`                        | 97                 | 100                 | 2.3 s      | 0.4 s       |
+| `/nordvik`                 | 99                 | 100                 | 2.0 s      | 0.3 s       |
+| `/nordvik/fjord/configure` | 99                 | 100                 | 1.7 s      | 0.3 s       |
+| `/login`                   | 97                 | 100                 | 2.5 s      | 0.6 s       |
+
+Accessibility and best practices were 100 on all of them. SEO was 100, except 63 on the login page, which is hidden from search engines.
+
 ## Problems found and fixed
 
 | Problem                                                                                                                                                                                                     | Fix                                                            |
@@ -78,5 +105,4 @@ Tested on 24 December 2026 in Chrome only, on a production build with a local te
 - [ ] WAVE on every page, also logged in and as admin, with screenshots
 - [ ] Screen reader: NVDA with Firefox or Chrome, VoiceOver with Safari
 - [ ] A real iPhone and a real Android phone
-- [ ] Edge
 - [ ] Lighthouse on the live site

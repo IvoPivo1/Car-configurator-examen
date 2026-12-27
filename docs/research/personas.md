@@ -2,7 +2,7 @@
 
 - **Issue:** #6
 
-These are **provisional personas**. They are invented people based on the segments in [target-audience.md](target-audience.md), not on interviews. Update them when the answers in [feedback.md](feedback.md) are in.
+These are **provisional personas**. They are invented people based on the segments in [target-audience.md](target-audience.md), not on interviews. The [feedback from ten people](feedback.md) was too general to change them.
 
 ## Ingrid, 38: comparing cars
 
