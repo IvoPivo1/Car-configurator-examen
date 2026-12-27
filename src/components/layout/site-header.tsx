@@ -10,7 +10,7 @@ import { loginPath } from "@/lib/auth/redirect";
 import { isAdmin } from "@/lib/auth/roles";
 
 import { HeaderMenu } from "./header-menu";
-import { Logo } from "./logo";
+import { LogoLink } from "./logo";
 
 type NavLink = { href: string; label: string };
 
@@ -88,7 +88,7 @@ function Header({ pathname }: { pathname: string }) {
   return (
     <header className={`relative z-30 ${dark ? "theme-dark" : "border-b border-line"}`}>
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-6 px-6">
-        <Logo inverted={dark} />
+        <LogoLink inverted={dark} />
 
         <nav aria-label="Main" className="flex flex-1 items-center max-md:hidden">
           <ul className="flex items-center">{siteLinks.map(inBar)}</ul>

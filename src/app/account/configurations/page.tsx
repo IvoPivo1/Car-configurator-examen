@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { toSavedItem } from "@/features/configurations/saved-items";
 import { SavedList } from "@/features/configurations/saved-list";
@@ -21,12 +20,6 @@ export default async function SavedConfigurationsPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-12 md:py-16">
-      <Link
-        href="/account"
-        className="text-sm font-medium text-muted underline underline-offset-4 hover:text-foreground"
-      >
-        Your account
-      </Link>
       <SavedList items={configurations.map((c) => toSavedItem(c, cars))} />
     </div>
   );

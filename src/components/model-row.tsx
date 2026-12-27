@@ -39,7 +39,8 @@ export function ModelRow({
       <div>
         <Heading className="text-3xl font-semibold tracking-[-0.03em]">{model.name}</Heading>
         {model.tagline && <p className="mt-1 text-muted">{model.tagline}</p>}
-        <p className="mt-5 text-xl font-medium">From {formatPrice(model.basePrice)}</p>
+        {/* Not a <p>: WAVE takes a short, big paragraph for a heading. */}
+        <div className="mt-5 text-xl font-medium">From {formatPrice(model.basePrice)}</div>
         {specs.length > 0 && (
           <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
             {specs.map(([label, value]) => (

@@ -49,11 +49,7 @@ export function HomeBuild({
 
   const carName = `${brand.name} ${model.name}`;
   const href = `/${brand.slug}/${model.slug}/configure`;
-  const configure = (
-    <ButtonLink href={href} prefetch onClick={() => keepChoices(href, selections)}>
-      Configure {model.name}
-    </ButtonLink>
-  );
+  const hasInterior = interior && seats.option;
 
   return (
     <>
@@ -68,11 +64,15 @@ export function HomeBuild({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <p aria-live="polite" className="text-xl font-semibold whitespace-nowrap">
+            {/* Not a <p>: WAVE takes a short, big paragraph for a heading. */}
+            <div aria-live="polite" className="text-xl font-semibold whitespace-nowrap">
               <span className="sr-only">Total price </span>
               {formatPrice(total)}
-            </p>
-            {configure}
+            </div>
+            {/* The link to the configurator comes once, with the price at the end. */}
+            <ButtonLink href={hasInterior ? "#interior" : "#price"}>
+              {hasInterior ? "Next: the interior" : "See the price"}
+            </ButtonLink>
           </div>
         </div>
         <div className="mx-auto mt-6 max-w-7xl xl:px-6">
@@ -97,7 +97,7 @@ export function HomeBuild({
       {interior && seats.option && (
         <section aria-labelledby="interior" className="theme-dark py-16 md:py-24">
           <div className="mx-auto max-w-6xl px-6">
-            <h2 id="interior" className={sectionTitle}>
+            <h2 id="interior" className={`${sectionTitle} scroll-mt-10`}>
               Then take a seat
             </h2>
             <p className="mt-2 text-lg text-muted">{seats.option.name}</p>
@@ -128,7 +128,7 @@ export function HomeBuild({
       <div className="mx-auto grid max-w-6xl gap-x-20 gap-y-16 px-6 py-16 md:py-24 lg:grid-cols-2">
         {children}
         <section aria-labelledby="price">
-          <h2 id="price" className={sectionTitle}>
+          <h2 id="price" className={`${sectionTitle} scroll-mt-10`}>
             Your {model.name} so far
           </h2>
           <dl className="mt-8">
@@ -147,7 +147,9 @@ export function HomeBuild({
             </div>
           </dl>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {configure}
+            <ButtonLink href={href} prefetch onClick={() => keepChoices(href, selections)}>
+              Configure {model.name}
+            </ButtonLink>
             <p className="text-sm text-muted">No account needed until you save.</p>
           </div>
         </section>
