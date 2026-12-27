@@ -99,7 +99,7 @@ Accessibility and best practices were 100 on all pages in both runs. SEO was 100
 
 Tested on 27 December 2026 on a production build with a local test database. Picture storage was not part of it.
 
-The WAVE extension gave a "Redundant link" alert on the home page of the live site: two links in a row to the same configurator. All pages were then checked with a script that follows [WAVE's published rules](https://wave.webaim.org/api/docs?format=html) for errors and alerts. It is not WAVE itself, so WAVE still has to be run on every page.
+The WAVE extension gave a "Redundant link" alert on the home page of the live site: two links in a row to the same configurator. All pages were then checked with a script that follows [WAVE's published rules](https://wave.webaim.org/api/docs?format=html) for errors and alerts. It is not WAVE itself, so WAVE was run on the pages afterwards, see below.
 
 | Test            | How                                                                                                                        | Result                                                                  |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -109,6 +109,28 @@ The WAVE extension gave a "Redundant link" alert on the home page of the live si
 | Admin security  | Both delete requests sent again as an ordinary user and logged out                                                         | All 4 refused, and nothing changed                                      |
 | Customer flow   | As above, in Chrome, Firefox and WebKit                                                                                    | Works in all three                                                      |
 | WAVE's rules    | The script on 28 pages and states at 390 and 1440 px: customer, account and admin pages, dialogs, form errors, 403 and 404 | 56 alerts before the changes, 0 after                                   |
+
+### WAVE
+
+Run by hand with the WAVE browser extension on a computer on 27 December 2026, after the fixes above. Five of the 15 pages have a screenshot. The login details are covered in the picture of the login page.
+
+| Page                                        | Errors | Contrast errors | Alerts | Screenshot                                |
+| ------------------------------------------- | ------ | --------------- | ------ | ----------------------------------------- |
+| `/`, logged in as admin                     | 0      | 0               | 0      | [home.png](wave/home.png)                 |
+| `/nordvik/fjord/configure`                  | 0      | 0               | 0      | [configurator.png](wave/configurator.png) |
+| `/login`                                    | 0      | 0               | 0      | [login.png](wave/login.png)               |
+| `/register`                                 | 0      | 0               | 0      | [register.png](wave/register.png)         |
+| `/admin`, all cars                          | 0      | 0               | 0      | [admin.png](wave/admin.png)               |
+| `/nordvik`                                  | 0      | 0               | 0      |                                           |
+| `/account`                                  | 0      | 0               | 0      |                                           |
+| `/account/configurations`, with a saved car | 0      | 0               | 0      |                                           |
+| Changing a saved car                        | 0      | 0               | 0      |                                           |
+| Admin: options and prices                   | 0      | 0               | 0      |                                           |
+| Admin: car details                          | 0      | 0               | 0      |                                           |
+| Admin: preview                              | 0      | 0               | 0      |                                           |
+| Admin: add car                              | 0      | 0               | 0      |                                           |
+| Admin: add brand                            | 0      | 0               | 0      |                                           |
+| Admin: edit brand                           | 0      | 0               | 0      |                                           |
 
 ## Problems found and fixed
 
@@ -129,6 +151,5 @@ The WAVE extension gave a "Redundant link" alert on the home page of the live si
 
 ## Left to do by hand
 
-- [ ] WAVE on every page, also logged in and as admin, with screenshots
 - [ ] Screen reader: NVDA with Firefox or Chrome, VoiceOver with Safari
 - [ ] A real iPhone and a real Android phone
