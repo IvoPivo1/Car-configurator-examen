@@ -1,7 +1,21 @@
 # User and industry feedback
 
 - **Issues:** #5 (survey and interviews), #14 (user tests)
-- **Status:** not done yet. Nothing below is a result.
+- **Status:** ten friends have tried the finished site and said what they thought. The survey and the interviews below were not carried out.
+
+## Feedback from ten people
+
+Ten friends were asked to try the site and say what they thought. It was informal feedback, not a survey.
+
+| What        | Result                                                         |
+| ----------- | -------------------------------------------------------------- |
+| Overall     | All ten liked it, and several were impressed                   |
+| Suggestions | Two suggested updating the design of the home page a bit       |
+| Admin panel | One of the ten also tested the admin panel. It worked for them |
+
+**Limits:** they are friends, so they may have been kinder than strangers, and their steps through the site were not recorded. The result shows that the site is understandable and liked, not that it has no usability problems.
+
+The rest of this page is the plan for a survey, interviews and user tests, kept for anyone who continues the project.
 
 ## Survey
 

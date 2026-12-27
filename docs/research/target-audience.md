@@ -1,7 +1,7 @@
 # Target audience
 
 - **Issue:** #3
-- **Method:** desk research, 23 December 2026. No interviews or survey answers are included yet; those go in [feedback.md](feedback.md).
+- **Method:** desk research, 23 December 2026. No interviews or survey were done. Informal feedback from ten people is in [feedback.md](feedback.md), and other configurators are compared in [competitors.md](competitors.md).
 
 ## Questions
 

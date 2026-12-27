@@ -94,7 +94,7 @@ Ticked items are done. The others say what is left.
 
 ### G
 
-- [ ] Target audience analysis: [desk research](docs/research/target-audience.md), [personas](docs/research/personas.md) and [user stories](docs/research/user-stories.md) are written. Survey, interviews and competitor analysis are left.
+- [x] Target audience analysis: [desk research](docs/research/target-audience.md), [competitor analysis](docs/research/competitors.md), [personas](docs/research/personas.md), [user stories](docs/research/user-stories.md) and [feedback from ten people](docs/research/feedback.md). No formal survey or interviews were done.
 - [x] Project management tool with a backlog: GitHub Projects and [issues](https://github.com/IvoPivo1/Car-configurator-examen/issues)
 - [x] Wireframes and prototype in Figma, for desktop and mobile (#9, #11, #12)
 - [x] Design checked for accessibility (#13)
@@ -113,8 +113,8 @@ Ticked items are done. The others say what is left.
 
 - [ ] Interactive prototype that closely matches the finished app: made in Figma, final comparison with the app is left
 - [x] State management library: Zustand
-- [ ] WCAG 2.1 A and AA without exceptions: 0 axe violations. WAVE and screen reader test are left.
-- [x] Optimised: Lighthouse performance 99–100, see [docs/testing.md](docs/testing.md)
+- [ ] WCAG 2.1 A and AA without exceptions: 0 axe violations in four browsers. WAVE and a test with a real screen reader are left.
+- [x] Optimised: Lighthouse performance 99–100 on the live site, see [docs/testing.md](docs/testing.md)
 - [x] CRUD with safe handling of user data
 - [x] Secure login that protects the data
 - [x] Fully responsive
@@ -122,4 +122,4 @@ Ticked items are done. The others say what is left.
 - [x] Feature branches, pull requests and clear commit messages
 - [x] Automatic build and deploy
 - [ ] Final report with deeper analysis
-- [ ] Tested on several devices and browsers: Chrome, Firefox and WebKit done. Edge and real phones are left.
+- [ ] Tested on several devices and browsers: Chrome, Edge, Firefox and WebKit (Safari's engine) done. Real phones are left.
