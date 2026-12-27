@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Logo } from "./logo";
 
 const links = [
-  { href: "/#cars", label: "Cars" },
   { href: "/#how-it-works", label: "How it works" },
+  { href: "/#cars", label: "Cars" },
   { href: "/account/configurations", label: "Saved configurations" },
 ];
 
@@ -14,7 +14,8 @@ export function SiteFooter() {
     <footer className="theme-dark">
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
-          <Logo inverted />
+          {/* The header already has the name and the link home. */}
+          <Logo alt="" inverted />
           <nav aria-label="Footer">
             <ul className="-mx-3 flex flex-wrap">
               {links.map((link) => (

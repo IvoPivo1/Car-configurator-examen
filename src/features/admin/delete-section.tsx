@@ -20,9 +20,11 @@ export function DeleteSection({
   warning: string;
   /** Deletes on the server. */
   onDelete: () => Promise<ActionState>;
-  onDeleted: () => void;
+  /** Not needed when `onDelete` sends the admin to another page. */
+  onDeleted?: () => void;
 }) {
-  const [confirming, setConfirming] = useState(false);
+  // `undefined` until the button is pressed the first time.
+  const [confirming, setConfirming] = useState<boolean>();
   const [message, setMessage] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -30,7 +32,7 @@ export function DeleteSection({
     if (pending) return;
     startTransition(async () => {
       const result = await onDelete();
-      if (result.status === "saved") onDeleted();
+      if (result.status === "saved") onDeleted?.();
       else setMessage(result.message);
     });
   }
@@ -58,7 +60,12 @@ export function DeleteSection({
           </div>
         </div>
       ) : (
-        <Button variant="danger" onClick={() => setConfirming(true)}>
+        <Button
+          variant="danger"
+          // Back here after "Keep it", because that button is gone.
+          ref={confirming === false ? focusOnMount : undefined}
+          onClick={() => setConfirming(true)}
+        >
           {label}
         </Button>
       )}

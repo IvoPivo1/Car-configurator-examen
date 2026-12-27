@@ -1,4 +1,4 @@
-import type { OptionCategory } from "@/lib/validation/catalog";
+import type { Model, OptionCategory } from "@/lib/validation/catalog";
 
 /*
  * Rules for pictures uploaded in the admin panel. The file type is read from the
@@ -98,4 +98,13 @@ function imagesIn(categories: OptionCategory[]): Set<string> {
 export function unusedUploads(before: OptionCategory[], after: OptionCategory[]): string[] {
   const kept = imagesIn(after);
   return [...imagesIn(before)].filter((src) => !kept.has(src) && isUploadedImage(src));
+}
+
+/** Every picture that was uploaded for this car, for when the car is deleted. */
+export function carUploads({
+  images,
+  optionCategories,
+}: Pick<Model, "images" | "optionCategories">): string[] {
+  const srcs = [images.main.src, images.exterior, images.interior, ...imagesIn(optionCategories)];
+  return srcs.filter(isUploadedImage);
 }

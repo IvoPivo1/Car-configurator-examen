@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { deleteBrandAction } from "@/features/admin/actions";
 import { BrandForm } from "@/features/admin/brand-form";
+import { DeleteSection } from "@/features/admin/delete-section";
 import { Visibility } from "@/features/admin/visibility";
 import { getAdminBrands } from "@/server/catalog";
 import { requireAdmin } from "@/server/session";
@@ -23,6 +25,7 @@ export default async function EditBrandPage({ params }: Props) {
   await requireAdmin(`/admin/brands/${slug}`);
   const brand = (await getAdminBrands()).find((b) => b.slug === slug);
   if (!brand) notFound();
+  const carNames = brand.cars.map((car) => car.name).join(", ");
 
   return (
     <>
@@ -31,6 +34,11 @@ export default async function EditBrandPage({ params }: Props) {
         <Visibility visible={brand.published} />
       </div>
       <BrandForm brand={brand} />
+      <DeleteSection
+        label="Delete brand"
+        warning={`Delete ${brand.name}${carNames && ` and its cars (${carNames})`}? You can't undo this. To only stop customers from seeing it, hide it instead.`}
+        onDelete={deleteBrandAction.bind(null, brand.slug)}
+      />
     </>
   );
 }

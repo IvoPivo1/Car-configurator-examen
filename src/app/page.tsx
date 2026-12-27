@@ -27,7 +27,10 @@ export default async function Home() {
   const showcase = pickShowcaseCar(publishedCars);
   // With one brand there is nothing to choose between, so show its cars right away.
   const onlyBrand = brands.length === 1 ? brands[0] : null;
-  const cars = onlyBrand ? await getModelsByBrand(onlyBrand.slug) : [];
+  const models = onlyBrand ? await getModelsByBrand(onlyBrand.slug) : [];
+  // The showcase ends with a link to its car, so that car comes last in the list below it.
+  const isShowcase = (slug: string) => slug === showcase?.model.slug;
+  const cars = models.toSorted((a, b) => Number(isShowcase(a.slug)) - Number(isShowcase(b.slug)));
   // With one car in total, the showcase already shows it.
   const showList = !showcase || publishedCars.length > 1;
 
