@@ -84,7 +84,16 @@ Lighthouse in this run:
 | `/nordvik/fjord/configure` | 99                 | 100                 | 1.7 s      | 0.3 s       |
 | `/login`                   | 97                 | 100                 | 2.5 s      | 0.6 s       |
 
-Accessibility and best practices were 100 on all of them. SEO was 100, except 63 on the login page, which is hidden from search engines.
+The live site (https://car-configurator-examen.vercel.app) on the same day:
+
+| Page                       | Performance mobile | Performance desktop | LCP mobile | LCP desktop |
+| -------------------------- | ------------------ | ------------------- | ---------- | ----------- |
+| `/`                        | 99                 | 100                 | 2.1 s      | 0.3 s       |
+| `/nordvik`                 | 100                | 100                 | 1.2 s      | 0.3 s       |
+| `/nordvik/fjord/configure` | 99                 | 100                 | 1.6 s      | 0.4 s       |
+| `/login`                   | 99                 | 100                 | 2.2 s      | 0.4 s       |
+
+Accessibility and best practices were 100 on all pages in both runs. SEO was 100, except 63 on the login page, which is hidden from search engines. axe-core also found 0 violations on the live site's eight public pages and states, in Chrome and Edge at 320 and 1440 px.
 
 ## Problems found and fixed
 
@@ -105,4 +114,3 @@ Accessibility and best practices were 100 on all of them. SEO was 100, except 63
 - [ ] WAVE on every page, also logged in and as admin, with screenshots
 - [ ] Screen reader: NVDA with Firefox or Chrome, VoiceOver with Safari
 - [ ] A real iPhone and a real Android phone
-- [ ] Lighthouse on the live site
