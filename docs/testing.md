@@ -110,6 +110,18 @@ The WAVE extension gave a "Redundant link" alert on the home page of the live si
 | Customer flow   | As above, in Chrome, Firefox and WebKit                                                                                    | Works in all three                                                      |
 | WAVE's rules    | The script on 28 pages and states at 390 and 1440 px: customer, account and admin pages, dialogs, form errors, 403 and 404 | 56 alerts before the changes, 0 after                                   |
 
+### WAVE
+
+Run by hand with the WAVE browser extension on a computer on 27 December 2026, after the fixes above. The login details are covered in the picture of the login page.
+
+| Page                       | Errors | Contrast errors | Alerts | Screenshot                                |
+| -------------------------- | ------ | --------------- | ------ | ----------------------------------------- |
+| `/`, logged in as admin    | 0      | 0               | 0      | [home.png](wave/home.png)                 |
+| `/nordvik/fjord/configure` | 0      | 0               | 0      | [configurator.png](wave/configurator.png) |
+| `/login`                   | 0      | 0               | 0      | [login.png](wave/login.png)               |
+| `/register`                | 0      | 0               | 0      | [register.png](wave/register.png)         |
+| `/admin`, all cars         | 0      | 0               | 0      | [admin.png](wave/admin.png)               |
+
 ## Problems found and fixed
 
 | Problem                                                                                                                                                                                                     | Fix                                                                                     |
@@ -129,6 +141,6 @@ The WAVE extension gave a "Redundant link" alert on the home page of the live si
 
 ## Left to do by hand
 
-- [ ] WAVE on every page, also logged in and as admin, with screenshots
+- [ ] WAVE on the other pages: brand page, account, saved configurations, changing a saved car, and in admin options, car details, preview, add car, add brand and edit brand
 - [ ] Screen reader: NVDA with Firefox or Chrome, VoiceOver with Safari
 - [ ] A real iPhone and a real Android phone
