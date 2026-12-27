@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Option, OptionCategory } from "@/lib/validation/catalog";
 
 import {
+  carUploads,
   checkImage,
   detectImageType,
   isUploadedImage,
@@ -92,7 +93,7 @@ describe("isUploadedImage", () => {
   });
 });
 
-describe("unusedUploads", () => {
+describe("pictures no longer used", () => {
   const blob = (name: string) => `https://abc123.public.blob.vercel-storage.com/options/${name}`;
 
   const option = (name: string, extra: Partial<Option> = {}): Option => ({
@@ -141,5 +142,19 @@ describe("unusedUploads", () => {
   it("never lists pictures that are still used or that live under /public", () => {
     expect(unusedUploads([category([green, white])], [category([green, white])])).toEqual([]);
     expect(unusedUploads([category([white])], [])).toEqual([]);
+  });
+
+  it("finds every uploaded picture of a car that is deleted, and none under /public", () => {
+    const car = {
+      images: {
+        main: { src: blob("main.png"), alt: "The car from the side" },
+        exterior: blob("outside.png"),
+        interior: "/cars/stand-in/interior.svg",
+      },
+      optionCategories: [category([green, white]), category([blue])],
+    };
+    expect(carUploads(car).toSorted()).toEqual(
+      ["main.png", "outside.png", "green.png", "blue.png", "blue-s.png"].map(blob).toSorted(),
+    );
   });
 });

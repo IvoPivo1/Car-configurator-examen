@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { deleteCarAction } from "@/features/admin/actions";
 import { CarForm } from "@/features/admin/car-form";
 import { CarHeader } from "@/features/admin/car-header";
+import { DeleteSection } from "@/features/admin/delete-section";
 import { getAdminBrands, getAdminCar } from "@/server/catalog";
 import { requireAdmin } from "@/server/session";
 
@@ -31,6 +33,11 @@ export default async function EditDetailsPage({ params }: Props) {
           brands={brands.map(({ slug, name }) => ({ slug, name }))}
           brandSlug={data.brand.slug}
           car={data.car}
+        />
+        <DeleteSection
+          label="Delete car"
+          warning={`Delete ${data.brand.name} ${data.car.name} with its options and pictures? You can't undo this. To only stop customers from seeing it, hide it instead.`}
+          onDelete={deleteCarAction.bind(null, { brand: data.brand.slug, model: data.car.slug })}
         />
       </div>
     </>

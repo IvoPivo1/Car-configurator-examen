@@ -244,6 +244,7 @@ Better Auth creates the indexes for its own collections.
 | Save configuration | `configurations.insertOne(...)` after validating selections against the model                                                     |
 | My configurations  | `configurations.find({ userId }).sort({ updatedAt: -1 })`                                                                         |
 | Edit / delete      | `configurations.updateOne / deleteOne({ _id, userId })`                                                                           |
+| Admin deletes      | `models.findOneAndDelete({ brandId, slug })`; for a brand `models.deleteMany({ brandId })`, then `brands.deleteOne({ _id })`      |
 | Admin overview     | `brands.find()` and `models.find()` including unpublished                                                                         |
 
 The pages never query the database directly. They call the functions in `src/server/catalog.ts`, which turn the documents into plain objects with string ids (`src/lib/catalog-mapping.ts`), so no `ObjectId` or date reaches the browser.

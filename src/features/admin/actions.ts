@@ -25,7 +25,7 @@ import {
   optionFormSchema,
   pricesFormSchema,
 } from "@/lib/admin/forms";
-import { unusedUploads } from "@/lib/admin/images";
+import { carUploads, unusedUploads } from "@/lib/admin/images";
 import {
   carPictures,
   isStandIn,
@@ -443,6 +443,21 @@ export async function setCarPublishedAction(ref: CarRef, published: boolean): Pr
   return { status: "saved", at: Date.now() };
 }
 
+/** Deletes a car with its options and pictures, and goes back to the list of cars. */
+export async function deleteCarAction(ref: CarRef): Promise<ActionState> {
+  await requireAdmin(`${carPath(ref)}/details`);
+  if (!isCarRef(ref)) return error("This car doesn't exist.");
+
+  const { brands, models } = await getCollections();
+  const brand = await brands.findOne({ slug: ref.brand }, { projection: { _id: 1 } });
+  const car = brand && (await models.findOneAndDelete({ brandId: brand._id, slug: ref.model }));
+  if (!car) return error("This car doesn't exist any more.");
+
+  updateTag(CATALOG_TAG);
+  after(() => deleteUploads(carUploads(car)));
+  redirect("/admin");
+}
+
 /** Saves a new brand (no `slug`) or changes an existing one. */
 export async function saveBrandAction(
   slug: string | undefined,
@@ -518,4 +533,23 @@ export async function saveBrandAction(
   if (!brand) redirect(`/admin/cars/new?brand=${fields.data.slug}`);
   if (fields.data.slug !== slug) redirect(`/admin/brands/${fields.data.slug}`);
   return result;
+}
+
+/** Deletes a brand with all its cars and pictures, and goes back to the list of cars. */
+export async function deleteBrandAction(slug: string): Promise<ActionState> {
+  await requireAdmin(`/admin/brands/${slug}`);
+  if (!slugSchema.safeParse(slug).success) return error("This brand doesn't exist.");
+
+  const { brands, models } = await getCollections();
+  const brand = await brands.findOne({ slug });
+  if (!brand) return error("This brand doesn't exist any more.");
+
+  // The cars first: if something fails halfway, the brand is still there to try again.
+  const cars = await models.find({ brandId: brand._id }).toArray();
+  await models.deleteMany({ brandId: brand._id });
+  await brands.deleteOne({ _id: brand._id });
+
+  updateTag(CATALOG_TAG);
+  after(() => deleteUploads([brand.logo.src, ...cars.flatMap(carUploads)]));
+  redirect("/admin");
 }

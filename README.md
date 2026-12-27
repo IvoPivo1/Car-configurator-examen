@@ -20,6 +20,7 @@ A car configurator that car companies run themselves. In the admin panel they ad
 - Tick ready-made categories (colour, wheels, interior and more) or write your own, and add options with a name and a price straight in the list. Options can also have a colour sample and a picture drawn on top of the car.
 - Copy categories, options and prices from another car, and change all prices of a car with one save.
 - Try a hidden car as a customer would, with a list of what is left to do, then show it. Customers see every change straight away.
+- Hide or delete a car or a brand. Deleting asks once more, and takes the options, the uploaded pictures and a brand's cars with it.
 
 ## Tech stack and why
 
