@@ -114,7 +114,7 @@ Ticked items are done. The others say what is left.
 
 - [x] Interactive prototype that closely matches the finished app: made in Figma for desktop and mobile, with screens taken from the finished app
 - [x] State management library: Zustand
-- [ ] WCAG 2.1 A and AA without exceptions: 0 axe violations in four browsers, and no errors or alerts in WAVE on the [five pages tested so far](docs/testing.md#wave). WAVE on the other pages and a test with a real screen reader are left.
+- [x] WCAG 2.1 A and AA without exceptions: 0 axe violations in four browsers, and no errors or alerts in WAVE on [15 pages](docs/testing.md#wave). Not tested with a real screen reader yet.
 - [x] Optimised: Lighthouse performance 99–100 on the live site, see [docs/testing.md](docs/testing.md)
 - [x] CRUD with safe handling of user data
 - [x] Secure login that protects the data
