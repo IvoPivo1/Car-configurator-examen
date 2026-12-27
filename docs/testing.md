@@ -132,6 +132,15 @@ Run by hand with the WAVE browser extension on a computer on 27 December 2026, a
 | Admin: add brand                            | 0      | 0               | 0      |                                           |
 | Admin: edit brand                           | 0      | 0               | 0      |                                           |
 
+### Real phones
+
+The live site was tried by hand on two phones on 27 December 2026. This was normal use, not a step-by-step test.
+
+| Phone                    | Result                       |
+| ------------------------ | ---------------------------- |
+| iPhone 17 Pro Max        | Smooth, and no problems seen |
+| Samsung Galaxy S24 Ultra | Smooth, and no problems seen |
+
 ## Problems found and fixed
 
 | Problem                                                                                                                                                                                                     | Fix                                                                                     |
@@ -152,4 +161,3 @@ Run by hand with the WAVE browser extension on a computer on 27 December 2026, a
 ## Left to do by hand
 
 - [ ] Screen reader: NVDA with Firefox or Chrome, VoiceOver with Safari
-- [ ] A real iPhone and a real Android phone

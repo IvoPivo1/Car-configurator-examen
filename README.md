@@ -123,4 +123,4 @@ Ticked items are done. The others say what is left.
 - [x] Feature branches, pull requests and clear commit messages
 - [x] Automatic build and deploy
 - [ ] Final report with deeper analysis
-- [ ] Tested on several devices and browsers: Chrome, Edge, Firefox and WebKit (Safari's engine) done. Real phones are left.
+- [x] Tested on several devices and browsers: Chrome, Edge, Firefox and WebKit (Safari's engine), and a [real iPhone and Samsung phone](docs/testing.md#real-phones)
